@@ -68,6 +68,7 @@ In the Supabase dashboard under **Authentication → URL Configuration**:
 - **Redirect URLs**: add `http://localhost:3000/**` and `https://<your-domain>/**`. For Vercel preview deployments, also add `https://*-<team>.vercel.app/**`.
 
 Sign-up confirmation and password-reset e-mails land on [`/auth/confirm`](src/app/auth/confirm/route.ts). That route accepts both Supabase's default PKCE link (`?code=`) and the token-hash link that Supabase recommends for server-side rendering. To use the token-hash style, set the **Confirm signup** template link to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/dashboard`, and the **Reset password** template link to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/reset-password`.
+| `npm run demo:listings` | Add or refresh 13 demo listings from the demo providers (re-run before a demo; listings drop out when their pickup window ends) |
 | `npm run db:types` | Regenerate `src/lib/supabase/database.types.ts` from the migrations |
 
 ### Database
