@@ -30,7 +30,8 @@
     "notifications": "Alerts",
     "settings": "Settings",
     "notificationsCount": "{count, plural, =0 {Alerts} one {Alerts, # unread} other {Alerts, # unread}}",
-    "myListings": "My listings"
+    "myListings": "My listings",
+    "interests": "Interests"
   },
   "footer": {
     "copyright": "© {year} WasteLoop",
@@ -330,6 +331,15 @@
       "title": "Log out",
       "description": "Sign out of WasteLoop on this device.",
       "button": "Log out"
+    },
+    "area": {
+      "title": "Your area",
+      "description": "Used to show the nearest listings first. Saved as an approximate area (within about 500 m), never your exact address.",
+      "current": "Current area: {area}",
+      "none": "No area set yet.",
+      "save": "Save my area",
+      "saved": "Your area has been saved.",
+      "saveFailed": "Could not save your area. Please try again."
     }
   },
   "market": {
@@ -347,7 +357,49 @@
     "pagination": "Pages",
     "previous": "Previous",
     "next": "Next",
-    "pageOf": "Page {page} of {pages}"
+    "pageOf": "Page {page} of {pages}",
+    "viewLabel": "View",
+    "viewList": "List",
+    "viewMap": "Map",
+    "moreFilters": "More filters",
+    "distance": "Distance",
+    "distanceNeedsLocation": "Set your location above to filter by distance.",
+    "anyDistance": "Any distance",
+    "withinKm": "Within {km} km",
+    "collectBy": "Can collect",
+    "anyTime": "Any time",
+    "collect": {
+      "today": "Today",
+      "3d": "Within 3 days",
+      "7d": "This week"
+    },
+    "sortBy": "Sort by",
+    "sort": {
+      "nearest": "Nearest",
+      "newest": "Newest",
+      "ending": "Ending soon"
+    },
+    "providers": "Providers",
+    "verifiedOnly": "Verified only",
+    "clearFilters": "Clear these filters",
+    "mapLabel": "Map of listings",
+    "viewListing": "View listing",
+    "mapPrivacy": "Pins show the approximate area (within about 500 m). The exact address is shared only after a request is accepted.",
+    "location": {
+      "nearSaved": "Near {area} (your area)",
+      "nearPicked": "Near {area}",
+      "yourArea": "your area",
+      "chosenPoint": "the chosen point",
+      "noLocation": "Location not set",
+      "noLocationHint": "Set a location to see the nearest listings first and how far away they are.",
+      "change": "Change",
+      "set": "Set location",
+      "saveAsMine": "Save as my area",
+      "clear": "Use my saved area",
+      "saved": "Saved as your area.",
+      "saveFailed": "Could not save your area. Please try again.",
+      "currentLocation": "Your current location"
+    }
   },
   "quantity": {
     "kg": "{value} kg",
@@ -381,7 +433,8 @@
       "fresh": "Looks fresh.",
       "use_soon": "Best collected soon.",
       "check_carefully": "Check carefully before collecting."
-    }
+    },
+    "distance": "{km} km"
   },
   "notifications": {
     "title": "Alerts",
@@ -533,5 +586,44 @@
     },
     "deleteTitle": "Delete this listing?",
     "deleteBody": "“{title}” and its photos will be removed. This can't be undone."
+  },
+  "interests": {
+    "title": "Interests",
+    "subtitle": "Tell us what you're looking for. We'll let you know when a matching listing appears near you.",
+    "new": "New interest",
+    "newTitle": "New interest",
+    "newSubtitle": "Choose what you want, where, and how far you can travel.",
+    "alertsNote": "Alerts for new matching listings start arriving once notifications are switched on. You can already see what matches right now.",
+    "emptyTitle": "No interests yet",
+    "emptyBody": "Save what you collect and where, and new matching listings will come to you.",
+    "untitled": "Untitled interest",
+    "withinKmOf": "Within {km} km of the chosen point",
+    "active": "Alerts on",
+    "paused": "Paused",
+    "anyStream": "Any category",
+    "anyOffer": "Any offer",
+    "matchesNow": "{count, plural, =0 {No matches right now} one {# listing matches now →} other {# listings match now →}}",
+    "pause": "Pause alerts",
+    "resume": "Resume alerts",
+    "delete": "Delete",
+    "pausedToast": "Alerts paused.",
+    "resumedToast": "Alerts resumed.",
+    "deletedToast": "Interest deleted.",
+    "saveSearch": "Save this search",
+    "saveSearchTitle": "Save this search",
+    "saveSearchBody": "We'll tell you about new listings like these within {km} km.",
+    "needsLocation": "Set a location first so we know where to look.",
+    "name": "Name",
+    "namePlaceholder": "e.g. Vegetable waste near the farm",
+    "manage": "Manage interests",
+    "save": "Save interest",
+    "savedToast": "Interest saved.",
+    "saveFailed": "Could not save the interest. Please try again.",
+    "streams": "Categories",
+    "emptyMeansAny": "Leave all unticked for any category.",
+    "offers": "Offer types",
+    "radius": "How far can you travel?",
+    "radiusValue": "{km} km",
+    "centre": "Around this place"
   }
 }

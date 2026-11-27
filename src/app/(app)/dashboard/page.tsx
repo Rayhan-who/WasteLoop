@@ -116,7 +116,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           ) : !profile.general_location ? (
             <Notice>
               {t("completeProfile")}{" "}
-              <Link href="/settings" className="underline underline-offset-4">
+              <Link href="/settings#settings-area" className="underline underline-offset-4">
                 {t("goToSettings")}
               </Link>
             </Notice>

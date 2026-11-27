@@ -15,7 +15,7 @@ WasteLoop connects **providers** (households, restaurants, grocery stores, cater
 | 3 | Auth, roles, profiles, deactivation (FR-1.x) | ✅ Done |
 | 3½ | UI redesign: black-and-white theme, logo, new login/register, app shell with bottom tabs, marketplace with categories, listing detail | ✅ Done |
 | 4 | Listings wizard, photos, map picker, lifecycle, `ml/` seam (FR-3.x) | ✅ Done |
-| 5 | Distance sorting, map, saved interests (FR-4.2–4.4); category browsing is already live | ⏳ |
+| 5 | Search: distance, filters, map view, your area, saved interests (FR-4.1–4.4) | ✅ Done |
 | 6 | Requests, messaging, pickups, state machine (FR-5.x, FR-6.1–6.3) | ⏳ |
 | 7 | Payments (mock), receipts (FR-7.1–7.3) | ⏳ |
 | 8 | Ratings, reviews, reporting (FR-8.x) | ⏳ |
@@ -88,6 +88,7 @@ The schema lives in hand-written SQL migrations in [`supabase/migrations/`](supa
 | `009_storage.sql` | `listing-photos` (public) and `verification-docs` (private) buckets and policies |
 | `010_account.sql` | E-mail sync, `data_removal_requests` |
 | `011_listing_helpers.sql` | `price_reference()`: the FR-7.4 price-hint fallback |
+| `012_search_and_interests.sql` | `search_listings()` (filters, distance, sort), `my_location()`, `my_interests()`, `interested_users_for_listing()` |
 
 [`supabase/seed.sql`](supabase/seed.sql) creates eight demo accounts (password `WasteLoop#2026`) and 20 listings across Dhaka, in every stream, offer type and status. It also includes completed exchanges with reviews, a paid sale with a receipt, impact records, a verification queue and an open report.
 
@@ -177,6 +178,10 @@ Every FR ID from the SRS maps to the file(s) that implement it. This table grows
 | FR-3.4 | Availability window, entered as Dhaka time, with quick presets | [`src/lib/datetime.ts`](src/lib/datetime.ts), [`tests/datetime.test.ts`](tests/datetime.test.ts) |
 | — | Geocoding: server-side, rate-limited Nominatim wrapper | [`src/lib/geo/geocode.ts`](src/lib/geo/geocode.ts), [`src/lib/geo/bounds.ts`](src/lib/geo/bounds.ts) |
 | FR-4.1 | Marketplace: browse public listings by waste category and offer type, 20 per page, filtered in SQL | [`src/app/(app)/marketplace/page.tsx`](src/app/(app)/marketplace/page.tsx), [`src/lib/listings/queries.ts`](src/lib/listings/queries.ts), [`src/components/listings/`](src/components/listings/) |
+| FR-4.2 | Search filters: distance from your location, can-collect-by, verified only, sort (nearest / newest / ending); all in SQL, all in the URL | [`012_search_and_interests.sql`](supabase/migrations/012_search_and_interests.sql) (`search_listings`), [`src/lib/listings/filters.ts`](src/lib/listings/filters.ts), [`src/lib/listings/queries.ts`](src/lib/listings/queries.ts), [`src/components/listings/category-tabs.tsx`](src/components/listings/category-tabs.tsx), [`src/components/listings/location-bar.tsx`](src/components/listings/location-bar.tsx), [`tests/filters.test.ts`](tests/filters.test.ts), [`tests/db/search.test.ts`](tests/db/search.test.ts) |
+| FR-4.3 | Saved interests: create, pause, delete, live match counts, "save this search"; matching function ready for alerts | [`src/app/(app)/interests/`](src/app/(app)/interests/), [`src/components/interests/`](src/components/interests/), [`src/components/listings/save-search.tsx`](src/components/listings/save-search.tsx), [`src/lib/actions/interests.ts`](src/lib/actions/interests.ts), `interested_users_for_listing()` |
+| FR-4.4 | Map view of listings with stream pins (colour + letter) on the coarse point | [`src/components/map/market-map.tsx`](src/components/map/market-map.tsx) |
+| — | Your area on the map (default search centre, stored coarse) | [`src/components/settings/my-area-form.tsx`](src/components/settings/my-area-form.tsx), `updateMyLocationAction` |
 | §4.4 (UI) | Listing detail: approximate area for everyone, exact address only for owner / accepted taker / admin; food-safety notice on edible food | [`src/app/(app)/listings/[id]/page.tsx`](src/app/(app)/listings/[id]/page.tsx) |
 | — | Community counters (kg diverted, active listings, completed handovers) | [`src/app/(app)/dashboard/page.tsx`](src/app/(app)/dashboard/page.tsx) (`public_impact_stats()`) |
 | — | Login-first access (deny by default) | [`src/lib/routes.ts`](src/lib/routes.ts), [`src/lib/supabase/middleware.ts`](src/lib/supabase/middleware.ts), [`src/app/page.tsx`](src/app/page.tsx), [`tests/routes.test.ts`](tests/routes.test.ts) |
@@ -197,7 +202,7 @@ These SRS requirements are deliberately not built in this phase. [`src/lib/ml/in
 | FR-3.6 | Photo → waste category | `suggestCategory` | Listing wizard, after the first photo upload | Manual category picker |
 | FR-3.7 | Quantity / resource-value estimation | `estimateQuantity` | Listing wizard, after the first photo upload | Provider enters the quantity |
 | FR-3.8 | Freshness indicator | `freshnessIndicator` | Listing detail page | Availability window and time left |
-| FR-4.5 | Personalised recommendations | `recommendListings` | `getMarketplacePage` | Available before reserved, newest first (distance sort arrives in milestone 5) |
+| FR-4.5 | Personalised recommendations | `recommendListings` | `getMarketplacePage` | Available before reserved, then nearest first when a location is known, otherwise newest first |
 | FR-4.6 | Supply/demand forecasting | `forecastSupplyDemand` | Provider dashboard | Not shown |
 | FR-6.4 | Route clustering | `clusterRoutes` | Requests overview (milestone 6) | Left out of the UI |
 | FR-6.5 | Completion-likelihood score | `completionLikelihood` | Exchange workspace (milestone 6) | Not shown |
@@ -259,6 +264,12 @@ Choices made where the brief was ambiguous or the toolchain had changed.
 46. **Nominatim User-Agent.** OpenStreetMap refuses generic or placeholder User-Agents with HTTP 403. The default identifies the app by its public repository URL. Set `NOMINATIM_USER_AGENT` to your own app name plus a URL or contact address for production.
 47. **Expired listings are republished by editing.** "Publish" is offered for drafts. An expired listing first needs a new availability window, so its action is "Edit and republish".
 48. **Delete only before any request.** A listing that has ever received a request cannot be deleted (foreign key RESTRICT); the provider pauses it instead, so the exchange history stays intact.
+
+49. **Distance is measured from the coarse point.** Search, distance labels and map pins all use the ~500 m grid point, never the exact pickup point. Distances computed from exact points would let anyone work out a private address by searching from a few places (trilateration). Distances are therefore approximate to within a few hundred metres, which is enough to judge a trip.
+50. **Search lives in the URL.** Every filter (category, offer, distance, can-collect-by, verified, sort, location, list or map) is a query parameter, and every control is a plain link. Results are server-rendered, shareable and work without JavaScript; only the location search and the map need it.
+51. **Where "near" means.** The search centre is, in order: a location chosen on the marketplace page, the user's saved area (Settings → Your area, stored coarse), or none. Without a centre, sorting falls back to newest and the distance filter is disabled.
+52. **Map view shows up to 200 listings** at once instead of paging. Listings that share a grid cell are spread in a small ring so each pin stays clickable.
+53. **Interest alerts are wired at the database level now, delivered in milestone 9.** `interested_users_for_listing()` returns who should hear about a new listing (active interest, matching stream and offer, within radius, never the provider). Milestone 9's notification helper calls it when a listing is published. It is not callable by clients.
 
 ## Payments
 

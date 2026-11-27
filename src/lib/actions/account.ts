@@ -4,7 +4,9 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import type { UserRole } from "@/lib/domain";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
+import { toEwkt } from "@/lib/geo/bounds";
 import { fieldErrors } from "@/lib/validation/common";
+import { myLocationSchema, type MyLocationInput } from "@/lib/validation/interest";
 import {
   deactivateSchema,
   isDeactivateConfirmation,
@@ -138,4 +140,25 @@ export async function deactivateAccountAction(input: DeactivateInput): Promise<A
   await supabase.auth.signOut();
   revalidatePath("/", "layout");
   redirect("/login?deactivated=1");
+}
+
+/**
+ * Save the user's area on the map (profiles.approx_point, grid-snapped by a
+ * trigger so it stays coarse). Used as the default marketplace search centre.
+ */
+export async function updateMyLocationAction(input: MyLocationInput): Promise<ActionResult> {
+  const parsed = myLocationSchema.safeParse(input);
+  if (!parsed.success) return fail("validation", fieldErrors(parsed.error));
+  const user = await getCurrentUser();
+  if (!user) return fail("sessionExpired");
+  const supabase = await createClient();
+  const update: { approx_point: string; general_location?: string } = { approx_point: toEwkt(parsed.data) };
+  if (parsed.data.label) update.general_location = parsed.data.label;
+  const { error } = await supabase.from("profiles").update(update).eq("id", user.id);
+  if (error) {
+    console.error("updateMyLocationAction", error);
+    return fail("generic");
+  }
+  revalidatePath("/", "layout");
+  return { ok: true };
 }

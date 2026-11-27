@@ -6,6 +6,7 @@ import { PageBanner } from "@/components/app-shell/page-banner";
 import { Button } from "@/components/ui/button";
 import { logoutAction } from "@/lib/actions/auth";
 import { DeactivateAccount } from "@/components/settings/deactivate-account";
+import { MyAreaForm } from "@/components/settings/my-area-form";
 import { PreferencesForm } from "@/components/settings/preferences-form";
 import { ProfileForm } from "@/components/settings/profile-form";
 import { RolesForm } from "@/components/settings/roles-form";
@@ -13,6 +14,7 @@ import { SettingsSection } from "@/components/settings/settings-section";
 import type { SelfServiceRole } from "@/lib/design/roles";
 import { getCurrentProfile } from "@/lib/profile";
 import { LOGIN_PATH } from "@/lib/routes";
+import { createClient } from "@/lib/supabase/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("settings"))("title") };
@@ -24,8 +26,10 @@ export async function generateMetadata(): Promise<Metadata> {
  * (milestone 9) are added as further sections.
  */
 export default async function SettingsPage() {
-  const [t, profile] = await Promise.all([getTranslations("settings"), getCurrentProfile()]);
+  const [t, profile, supabase] = await Promise.all([getTranslations("settings"), getCurrentProfile(), createClient()]);
   if (!profile) redirect(LOGIN_PATH);
+  const { data: here } = await supabase.rpc("my_location");
+  const area = here?.[0];
 
   return (
     <>
@@ -42,6 +46,13 @@ export default async function SettingsPage() {
             bio: profile.bio ?? "",
             generalLocation: profile.general_location ?? "",
           }}
+        />
+      </SettingsSection>
+
+      <SettingsSection id="settings-area" title={t("area.title")} description={t("area.description")}>
+        <MyAreaForm
+          initial={area?.lat != null && area?.lng != null ? { lat: area.lat, lng: area.lng } : null}
+          initialLabel={profile.general_location}
         />
       </SettingsSection>
 

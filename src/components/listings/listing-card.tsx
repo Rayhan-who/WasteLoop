@@ -77,6 +77,11 @@ export function ListingCard({ listing, photoUrl, now }: { listing: ListingCardDa
           <p className="flex items-center gap-1.5">
             <MapPin aria-hidden className="size-4 shrink-0" />
             <span className="truncate">{listing.pickup_area_label}</span>
+            {typeof listing.distance_km === "number" ? (
+              <span className="ml-auto shrink-0 font-medium text-wl-ink">
+                {t("distance", { km: format.number(listing.distance_km, { maximumFractionDigits: 1 }) })}
+              </span>
+            ) : null}
           </p>
           {until ? (
             <p className="flex items-center gap-1.5">

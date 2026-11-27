@@ -992,6 +992,15 @@ export type Database = {
         }
         Returns: undefined
       }
+      interested_users_for_listing: {
+        Args: {
+          p_listing_id: string
+        }
+        Returns: {
+          user_id: string | null
+          interest_id: string | null
+        }[]
+      }
       is_accepted_request_party: {
         Args: {
           p_request_id: string
@@ -1036,6 +1045,28 @@ export type Database = {
         }
         Returns: number
       }
+      my_interests: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string | null
+          label: string | null
+          waste_types: unknown | null
+          offer_types: unknown | null
+          max_distance_km: number | null
+          is_active: boolean | null
+          lat: number | null
+          lng: number | null
+          created_at: string | null
+        }[]
+      }
+      my_location: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          lat: number | null
+          lng: number | null
+          label: string | null
+        }[]
+      }
       price_reference: {
         Args: {
           p_waste_type: Database["public"]["Enums"]["waste_type"]
@@ -1052,6 +1083,43 @@ export type Database = {
           kg_diverted: number | null
           active_listings: number | null
           completed_exchanges: number | null
+        }[]
+      }
+      search_listings: {
+        Args: {
+          p_lat?: number
+          p_lng?: number
+          p_radius_km?: number
+          p_waste_types?: unknown
+          p_offer_types?: unknown
+          p_verified_only?: boolean
+          p_collect_by?: string
+          p_sort?: string
+          p_limit?: number
+          p_offset?: number
+        }
+        Returns: {
+          id: string | null
+          title: string | null
+          waste_type: Database["public"]["Enums"]["waste_type"] | null
+          quantity_value: number | null
+          quantity_unit: Database["public"]["Enums"]["quantity_unit"] | null
+          offer_type: Database["public"]["Enums"]["listing_offer_type"] | null
+          price_amount: number | null
+          currency: string | null
+          available_from: string | null
+          available_until: string | null
+          pickup_area_label: string | null
+          status: Database["public"]["Enums"]["listing_status"] | null
+          created_at: string | null
+          provider_display_name: string | null
+          provider_org_name: string | null
+          provider_verified: boolean | null
+          cover_photo_path: string | null
+          approx_lat: number | null
+          approx_lng: number | null
+          distance_km: number | null
+          total_count: number | null
         }[]
       }
       snap_point: {
