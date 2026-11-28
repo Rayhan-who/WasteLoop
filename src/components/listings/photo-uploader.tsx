@@ -22,13 +22,17 @@ export function PhotoUploader({
   value,
   onChange,
   onFirstUpload,
+  onFilesChosen,
   error,
 }: {
   userId: string;
   value: string[];
   onChange: (paths: string[]) => void;
   /** Called with the first photo uploaded, for advisory ML suggestions. */
-  onFirstUpload?: (path: string) => void;
+  /** Called once, for the first photo of a listing, with its storage path and the resized image. */
+  onFirstUpload?: (path: string, image: Blob) => void;
+  /** Called as soon as the user picks files (before resizing/uploading), e.g. to start loading a model. */
+  onFilesChosen?: () => void;
   error?: string;
 }) {
   const t = useTranslations("listingForm.photos");
@@ -47,7 +51,9 @@ export function PhotoUploader({
     const chosen = Array.from(files).slice(0, Math.max(0, room));
     if (files.length > room) setProblem("limit");
 
+    onFilesChosen?.();
     const added: string[] = [];
+    let firstImage: Blob | null = null;
     for (const file of chosen) {
       if (!(ACCEPTED_PHOTO_TYPES as readonly string[]).includes(file.type)) {
         setProblem("type");
@@ -69,6 +75,7 @@ export function PhotoUploader({
           setProblem("failed");
         } else {
           added.push(path);
+          firstImage ??= photo.blob;
         }
       } finally {
         setUploading((n) => n - 1);
@@ -78,7 +85,7 @@ export function PhotoUploader({
       const next = [...value, ...added];
       onChange(next);
       setSessionUploads((s) => [...s, ...added]);
-      if (value.length === 0) onFirstUpload?.(added[0]);
+      if (value.length === 0 && firstImage) onFirstUpload?.(added[0], firstImage);
     }
     if (inputRef.current) inputRef.current.value = "";
   }

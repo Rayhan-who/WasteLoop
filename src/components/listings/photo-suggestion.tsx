@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import type { Suggestion } from "@/lib/actions/listings";
 import { WASTE_TYPES, type WasteType } from "@/lib/domain";
 import { WASTE_STREAM_STYLES } from "@/lib/design/streams";
-import type { VisionVerdict } from "@/lib/ml/vision-prompt";
+import type { Verdict as VisionVerdict } from "@/lib/ml/clip/score";
 import { cn } from "@/lib/utils";
 
 export type PhotoCheck = "idle" | "checking" | "done";

@@ -634,8 +634,8 @@
     "toastDraft": "Saved as a draft.",
     "toastSaved": "Changes saved.",
     "photoAi": {
-      "checking": "Looking at your photo…",
-      "failed": "We couldn't check this photo. Please choose the category yourself.",
+      "checking": "Looking at your photo… The first time, this downloads the photo checker (about 37 MB) to your device; after that it is instant.",
+      "failed": "We couldn't check this photo on this device. Please choose the category yourself.",
       "sees": "In your photo: {items}",
       "suggested": "Suggested category:",
       "sure": "confident",

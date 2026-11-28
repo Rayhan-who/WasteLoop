@@ -7,8 +7,9 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check, ChevronLeft, ChevronRight, Lock, ShieldAlert, Sparkles } from "lucide-react";
 import { PhotoSuggestion, type PhotoCheck } from "@/components/listings/photo-suggestion";
-import type { VisionVerdict } from "@/lib/ml/vision-prompt";
-import { useFormatter, useTranslations } from "next-intl";
+import { classifyPhotoOnDevice, warmUpPhotoClassifier } from "@/lib/ml/clip/browser";
+import type { Verdict as VisionVerdict } from "@/lib/ml/clip/score";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { FormError } from "@/components/forms/form-alert";
 import { TextField } from "@/components/forms/text-field";
@@ -63,7 +64,7 @@ export function ListingWizard({
   userId: string;
   mode: WizardMode;
   initial?: Partial<ListingInput>;
-  /** FR-3.6: suggest a category from the first photo (Claude vision is configured). */
+  /** FR-3.6: suggest a category from the first photo, on the device (ML_SUGGEST_CATEGORY). */
   aiSuggestions?: boolean;
 }) {
   const t = useTranslations("listingForm");
@@ -71,6 +72,7 @@ export function ListingWizard({
   const tOffer = useTranslations("offerTypes");
   const tc = useTranslations("common");
   const format = useFormatter();
+  const locale = useLocale();
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [formError, setFormError] = useState<FormErrorCode | null>(null);
@@ -215,21 +217,27 @@ export function ListingWizard({
                   value={field.value ?? []}
                   onChange={field.onChange}
                   error={errors.photoPaths?.message}
-                  onFirstUpload={(path) => {
-                    // FR-3.6 photo → category (Claude vision), FR-3.7 quantity (deferred).
-                    // The category is only offered; the provider applies it with "Use this".
-                    if (!aiSuggestions) return;
-                    setPhotoCheck("checking");
+                  onFilesChosen={aiSuggestions ? warmUpPhotoClassifier : undefined}
+                  onFirstUpload={(path, image) => {
+                    // FR-3.6 photo → category, computed on the device (free, private).
+                    // It is only offered; the provider applies it with "Use this".
+                    if (aiSuggestions) {
+                      setPhotoCheck("checking");
+                      classifyPhotoOnDevice(image)
+                        .then((r) =>
+                          setCategoryHint(r ? { value: r.verdict, confidence: r.confidence, explanation: locale === "en" ? r.seen.en : r.seen.bn } : null),
+                        )
+                        .finally(() => setPhotoCheck("done"));
+                    }
+                    // FR-3.7 quantity from the photo (deferred ML; null today).
                     getListingSuggestionsAction(path, form.getValues("wasteType") ?? null)
                       .then((s) => {
-                        setCategoryHint(s.category);
                         if (s.quantity && !form.getValues("quantityValue")) {
                           form.setValue("quantityValue", s.quantity.value.value, { shouldValidate: true });
                           form.setValue("quantityUnit", s.quantity.value.unit);
                         }
                       })
-                      .catch(() => setCategoryHint(null))
-                      .finally(() => setPhotoCheck("done"));
+                      .catch(() => undefined);
                   }}
                 />
               )}
