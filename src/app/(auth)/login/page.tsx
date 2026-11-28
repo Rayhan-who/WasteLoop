@@ -19,6 +19,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <AuthCard
       title={t("cardTitle")}
+      subtitle={t("subtitle")}
       below={
         <>
           <p>

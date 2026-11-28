@@ -197,10 +197,21 @@
       "requestNew": "Request a new link"
     },
     "panel": {
-      "title": "Your surplus is someone else's resource.",
       "body": "Food, compost, plastics and energy feedstock — matched with farmers, recyclers, energy plants and charities near you.",
-      "illustrationAlt": "A collector running after a full garbage truck",
-      "credit": "Illustration by <link>Storyset</link>"
+      "badge": "{kg} kg kept out of landfill so far",
+      "line1": "Your Waste.",
+      "line2": "Your Resource.",
+      "line3a": "Your",
+      "line3b": "Clean Future.",
+      "statKg": "kg diverted",
+      "statLive": "listings live now",
+      "statHandovers": "handovers done",
+      "streamsLabel": "What you can exchange"
+    },
+    "scene": {
+      "kg": "Waste diverted",
+      "live": "Listings live now",
+      "handovers": "{count, plural, one {# handover completed} other {# handovers completed}}"
     }
   },
   "userMenu": {
@@ -302,7 +313,6 @@
     "details": "Details",
     "kpi": {
       "kg": "Waste diverted",
-      "kgValue": "{kg} kg",
       "kgThisMonth": "+{kg} kg this month",
       "nothingThisMonth": "Nothing yet this month",
       "exchanges": "Exchanges completed",
@@ -313,8 +323,8 @@
       "open": "Open requests",
       "openNote": "Waiting for a reply or a pickup",
       "co2": "CO₂ avoided",
-      "co2Value": "{kg} kg",
-      "co2Note": "Estimated from what you exchanged"
+      "co2Note": "Estimated from what you exchanged",
+      "kgUnit": "kg"
     },
     "donut": {
       "title": "Waste by category",

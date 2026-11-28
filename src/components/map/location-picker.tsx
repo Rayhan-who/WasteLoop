@@ -13,7 +13,7 @@ import { DHAKA_CENTRE, type LatLng } from "@/lib/geo/bounds";
  */
 const pinIcon = L.divIcon({
   className: "",
-  html: '<span class="block size-7 -translate-y-3 rotate-45 rounded-[50%_50%_50%_0] border-2 border-white bg-black shadow-lg"></span>',
+  html: '<span class="block size-7 -translate-y-3 rotate-45 rounded-[50%_50%_50%_0] border-2 border-wl-on-inverse bg-wl-inverse shadow-lg"></span>',
   iconSize: [28, 28],
   iconAnchor: [14, 28],
 });

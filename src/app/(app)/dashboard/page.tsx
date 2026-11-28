@@ -20,6 +20,8 @@ import {
 } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { EcoQuiz } from "@/components/dashboard/eco-quiz";
+import { CountUp } from "@/components/motion/count-up";
+import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal";
 import { MonthlyArea } from "@/components/dashboard/monthly-area";
 import { WasteDonut } from "@/components/dashboard/waste-donut";
 import { Notice } from "@/components/forms/form-alert";
@@ -42,9 +44,21 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("nav"))("home") };
 }
 
-function KpiCard({ icon: Icon, label, value, note, trend }: { icon: LucideIcon; label: string; value: string; note: string; trend?: "up" | "attention" | "flat" }) {
+function KpiCard({
+  icon: Icon,
+  label,
+  value,
+  note,
+  trend,
+}: {
+  icon: LucideIcon;
+  label: string;
+  value: React.ReactNode;
+  note: string;
+  trend?: "up" | "attention" | "flat";
+}) {
   return (
-    <div className="flex flex-col justify-between gap-4 rounded-3xl border border-wl-border bg-wl-surface p-5">
+    <div className="wl-lift flex h-full flex-col justify-between gap-4 rounded-3xl border border-wl-border bg-wl-surface p-5">
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm text-wl-ink-soft">{label}</p>
         <span aria-hidden className="flex size-9 items-center justify-center rounded-full bg-wl-lime-soft text-wl-lime-text">
@@ -52,7 +66,7 @@ function KpiCard({ icon: Icon, label, value, note, trend }: { icon: LucideIcon; 
         </span>
       </div>
       <div className="space-y-1">
-        <p className="text-2xl font-medium tracking-tight xl:text-3xl">{value}</p>
+        <p className="font-display text-2xl font-bold tracking-tight xl:text-3xl">{value}</p>
         <p
           className={cn(
             "flex items-center gap-1 text-xs",
@@ -69,15 +83,15 @@ function KpiCard({ icon: Icon, label, value, note, trend }: { icon: LucideIcon; 
 
 function Card({ title, action, children, className }: { title?: string; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
-    <section className={cn("flex flex-col rounded-3xl border border-wl-border bg-wl-surface p-5", className)}>
+    <Reveal as="section" className={cn("wl-card flex flex-col rounded-3xl border border-wl-border bg-wl-surface p-5", className)}>
       {title ? (
         <div className="mb-4 flex items-center justify-between gap-2">
-          <h2 className="text-lg font-medium">{title}</h2>
+          <h2 className="font-display text-lg font-bold">{title}</h2>
           {action}
         </div>
       ) : null}
       {children}
-    </section>
+    </Reveal>
   );
 }
 
@@ -119,7 +133,10 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
     isProvider
       ? supabase
           .from("requests")
-          .select("id, listings!inner(provider_id)", { count: "exact", head: true })
+          .select("id, listings!inner(provider_id)", {
+            count: "exact",
+            head: true,
+          })
           .eq("listings.provider_id", profile.id)
           .eq("status", "pending")
       : null,
@@ -136,7 +153,12 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
     supabase.rpc("public_impact_stats").then((r) => r.data?.[0] ?? null),
   ]);
   // FR-4.6 (deferred ML): supply/demand forecast for providers. Null today, so nothing is shown.
-  const forecast = isProvider ? await forecastSupplyDemand({ userId: profile.id, area: profile.general_location }) : null;
+  const forecast = isProvider
+    ? await forecastSupplyDemand({
+        userId: profile.id,
+        area: profile.general_location,
+      })
+    : null;
 
   // ---- impact figures ---------------------------------------------------
   const now = new Date();
@@ -144,9 +166,10 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   const rows = impact.data ?? [];
   const totalKg = rows.reduce((s, r) => s + Number(r.quantity_kg), 0);
   const thisMonthKg = rows.filter((r) => monthKey(new Date(r.diverted_at)) === monthKey(now)).reduce((s, r) => s + Number(r.quantity_kg), 0);
-  const byStream = WASTE_TYPES.map((type) => ({ type, kg: rows.filter((r) => r.waste_type === type).reduce((s, r) => s + Number(r.quantity_kg), 0) })).filter(
-    (s) => s.kg > 0,
-  );
+  const byStream = WASTE_TYPES.map((type) => ({
+    type,
+    kg: rows.filter((r) => r.waste_type === type).reduce((s, r) => s + Number(r.quantity_kg), 0),
+  })).filter((s) => s.kg > 0);
   const co2 = byStream.reduce((s, b) => s + co2eAvoided(b.type, b.kg), 0);
   const months = Array.from({ length: 6 }, (_, i) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 5 + i, 1)));
   const monthly = months.map((m) => ({
@@ -158,13 +181,23 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   const mine = [...(exchanges.data ?? [])].sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
   const completed = mine.filter((r) => r.pickup_status === "completed");
   const completedThisMonth = completed.filter((r) => r.completed_at && monthKey(new Date(r.completed_at)) === monthKey(now)).length;
-  const openRequests = mine.filter((r) => r.side === "outgoing" && (r.request_status === "pending" || (r.request_status === "accepted" && r.pickup_status !== "completed"))).length;
+  const openRequests = mine.filter(
+    (r) => r.side === "outgoing" && (r.request_status === "pending" || (r.request_status === "accepted" && r.pickup_status !== "completed")),
+  ).length;
   const recent = mine.slice(0, 5);
   const people = [
     ...new Map(
       mine
         .filter((r) => r.counterpart_id && r.request_status === "accepted")
-        .map((r) => [r.counterpart_id as string, { id: r.counterpart_id as string, name: r.counterpart_name ?? "—", verified: Boolean(r.counterpart_verified), side: r.side }]),
+        .map((r) => [
+          r.counterpart_id as string,
+          {
+            id: r.counterpart_id as string,
+            name: r.counterpart_name ?? "—",
+            verified: Boolean(r.counterpart_verified),
+            side: r.side,
+          },
+        ]),
     ).values(),
   ].slice(0, 5);
 
@@ -176,16 +209,32 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
     const { title } = renderNotification(
       tAll as unknown as Parameters<typeof renderNotification>[0],
       n,
-      (iso) => format.dateTime(new Date(iso), { dateStyle: "medium", timeStyle: "short" }),
+      (iso) =>
+        format.dateTime(new Date(iso), {
+          dateStyle: "medium",
+          timeStyle: "short",
+        }),
       (s) => (tStreams.has(s as "edible_food") ? tStreams(s as "edible_food") : s),
     );
-    return { id: n.id, title, unread: !n.read_at, when: format.relativeTime(new Date(n.created_at), now), href: n.link_url && isLinkReady(n.link_url) ? n.link_url : null };
+    return {
+      id: n.id,
+      title,
+      unread: !n.read_at,
+      when: format.relativeTime(new Date(n.created_at), now),
+      href: n.link_url && isLinkReady(n.link_url) ? n.link_url : null,
+    };
   });
 
   const statusOf = (r: (typeof mine)[number]): { label: string; style: string } =>
     r.pickup_status === "completed"
-      ? { label: t("recent.completed"), style: "border-transparent bg-wl-lime-soft text-wl-lime-text" }
-      : { label: tStatus(r.request_status as RequestStatus), style: REQUEST_STATUS_STYLES[r.request_status as RequestStatus] };
+      ? {
+          label: t("recent.completed"),
+          style: "border-transparent bg-wl-lime-soft text-wl-lime-text",
+        }
+      : {
+          label: tStatus(r.request_status as RequestStatus),
+          style: REQUEST_STATUS_STYLES[r.request_status as RequestStatus],
+        };
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 md:px-8">
@@ -193,12 +242,16 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
       <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-sm text-wl-ink-soft">{t("helloName", { name })}</p>
-          <h1 className="text-3xl font-medium tracking-tight">{t("overview")}</h1>
+          <h1 className="font-display text-4xl font-extrabold tracking-tight">{t("overview")}</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex h-11 items-center gap-2 rounded-full border border-wl-border bg-wl-surface px-4 text-sm text-wl-ink-soft">
             <CalendarDays aria-hidden className="size-4" />
-            {format.dateTime(now, { weekday: "short", day: "numeric", month: "long" })}
+            {format.dateTime(now, {
+              weekday: "short",
+              day: "numeric",
+              month: "long",
+            })}
           </span>
           <Button asChild size="lg" className="h-11 rounded-full bg-wl-lime px-5 text-wl-on-lime hover:bg-wl-lime/90">
             {isProvider ? (
@@ -236,7 +289,10 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
         {forecast ? (
           <Notice>
             <TrendingUp aria-hidden className="mr-1 inline size-4" />
-            {t(`forecast.${forecast.value.trend}`, { stream: tStreams(forecast.value.stream) })} {forecast.explanation}
+            {t(`forecast.${forecast.value.trend}`, {
+              stream: tStreams(forecast.value.stream),
+            })}{" "}
+            {forecast.explanation}
           </Notice>
         ) : null}
       </div>
@@ -244,38 +300,59 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]">
         {/* ---- main column -------------------------------------------------- */}
         <div className="min-w-0 space-y-5">
-          <section aria-label={t("statsLabel")} className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-            <KpiCard
-              icon={Leaf}
-              label={t("kpi.kg")}
-              value={t("kpi.kgValue", { kg: kg(totalKg) })}
-              note={thisMonthKg > 0 ? t("kpi.kgThisMonth", { kg: kg(thisMonthKg) }) : t("kpi.nothingThisMonth")}
-              trend={thisMonthKg > 0 ? "up" : "flat"}
-            />
-            <KpiCard
-              icon={Handshake}
-              label={t("kpi.exchanges")}
-              value={format.number(completed.length)}
-              note={completedThisMonth > 0 ? t("kpi.exchangesThisMonth", { count: completedThisMonth }) : t("kpi.nothingThisMonth")}
-              trend={completedThisMonth > 0 ? "up" : "flat"}
-            />
-            {isProvider ? (
-              <Link href="/my-listings" className="rounded-3xl">
-                <KpiCard
-                  icon={PackageOpen}
-                  label={t("kpi.live")}
-                  value={format.number(activeListings?.count ?? 0)}
-                  note={pending > 0 ? t("kpi.waiting", { count: pending }) : t("kpi.noneWaiting")}
-                  trend={pending > 0 ? "attention" : "flat"}
-                />
-              </Link>
-            ) : (
-              <Link href="/requests?tab=outgoing" className="rounded-3xl">
-                <KpiCard icon={Send} label={t("kpi.open")} value={format.number(openRequests)} note={t("kpi.openNote")} />
-              </Link>
-            )}
-            <KpiCard icon={Cloud} label={t("kpi.co2")} value={t("kpi.co2Value", { kg: kg(co2) })} note={t("kpi.co2Note")} />
-          </section>
+          <Stagger as="section" label={t("statsLabel")} className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            <StaggerItem>
+              <KpiCard
+                icon={Leaf}
+                label={t("kpi.kg")}
+                value={
+                  <>
+                    <CountUp value={totalKg} /> <span className="text-base font-semibold text-wl-ink-soft">{t("kpi.kgUnit")}</span>
+                  </>
+                }
+                note={thisMonthKg > 0 ? t("kpi.kgThisMonth", { kg: kg(thisMonthKg) }) : t("kpi.nothingThisMonth")}
+                trend={thisMonthKg > 0 ? "up" : "flat"}
+              />
+            </StaggerItem>
+            <StaggerItem>
+              <KpiCard
+                icon={Handshake}
+                label={t("kpi.exchanges")}
+                value={<CountUp value={completed.length} />}
+                note={completedThisMonth > 0 ? t("kpi.exchangesThisMonth", { count: completedThisMonth }) : t("kpi.nothingThisMonth")}
+                trend={completedThisMonth > 0 ? "up" : "flat"}
+              />
+            </StaggerItem>
+            <StaggerItem>
+              {isProvider ? (
+                <Link href="/my-listings" className="rounded-3xl">
+                  <KpiCard
+                    icon={PackageOpen}
+                    label={t("kpi.live")}
+                    value={<CountUp value={activeListings?.count ?? 0} />}
+                    note={pending > 0 ? t("kpi.waiting", { count: pending }) : t("kpi.noneWaiting")}
+                    trend={pending > 0 ? "attention" : "flat"}
+                  />
+                </Link>
+              ) : (
+                <Link href="/requests?tab=outgoing" className="rounded-3xl">
+                  <KpiCard icon={Send} label={t("kpi.open")} value={<CountUp value={openRequests} />} note={t("kpi.openNote")} />
+                </Link>
+              )}
+            </StaggerItem>
+            <StaggerItem>
+              <KpiCard
+                icon={Cloud}
+                label={t("kpi.co2")}
+                value={
+                  <>
+                    <CountUp value={co2} /> <span className="text-base font-semibold text-wl-ink-soft">{t("kpi.kgUnit")}</span>
+                  </>
+                }
+                note={t("kpi.co2Note")}
+              />
+            </StaggerItem>
+          </Stagger>
 
           <div className="grid gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
             <Card
@@ -310,7 +387,11 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
                 </div>
               </div>
               <Card title={t("monthly.title")} className="pb-3">
-                <p className="-mt-3 mb-2 text-sm text-wl-ink-soft">{t("monthly.subtitle", { kg: kg(monthly.reduce((s, m) => s + m.kg, 0)) })}</p>
+                <p className="-mt-3 mb-2 text-sm text-wl-ink-soft">
+                  {t("monthly.subtitle", {
+                    kg: kg(monthly.reduce((s, m) => s + m.kg, 0)),
+                  })}
+                </p>
                 <MonthlyArea points={monthly} />
               </Card>
             </div>
@@ -333,9 +414,15 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
                   <table className="w-full min-w-[22rem] text-sm">
                     <thead>
                       <tr className="text-left text-xs text-wl-ink-muted">
-                        <th scope="col" className="px-2 pb-2 font-normal">{t("recent.who")}</th>
-                        <th scope="col" className="px-2 pb-2 text-right font-normal">{t("recent.amount")}</th>
-                        <th scope="col" className="px-2 pb-2 text-right font-normal">{t("recent.status")}</th>
+                        <th scope="col" className="px-2 pb-2 font-normal">
+                          {t("recent.who")}
+                        </th>
+                        <th scope="col" className="px-2 pb-2 text-right font-normal">
+                          {t("recent.amount")}
+                        </th>
+                        <th scope="col" className="px-2 pb-2 text-right font-normal">
+                          {t("recent.status")}
+                        </th>
                       </tr>
                     </thead>
                     <tbody>
@@ -348,7 +435,10 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
                           <tr key={r.request_id} className="border-t border-wl-border">
                             <td className="max-w-0 px-2 py-2.5 w-full">
                               <Link href={`/requests/${r.request_id}`} className="group flex items-center gap-2.5">
-                                <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-full bg-wl-chrome-soft text-xs font-medium">
+                                <span
+                                  aria-hidden
+                                  className="flex size-9 shrink-0 items-center justify-center rounded-full bg-wl-chrome-soft text-xs font-medium"
+                                >
                                   {initials(r.counterpart_name ?? "?")}
                                 </span>
                                 <span className="min-w-0">
@@ -361,7 +451,9 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
                               </Link>
                             </td>
                             <td className="px-2 py-2.5 text-right whitespace-nowrap">
-                              {t("recent.kg", { kg: kg(toKg(Number(r.quantity_value ?? 0), r.quantity_unit as QuantityUnit, type)) })}
+                              {t("recent.kg", {
+                                kg: kg(toKg(Number(r.quantity_value ?? 0), r.quantity_unit as QuantityUnit, type)),
+                              })}
                             </td>
                             <td className="px-2 py-2.5 text-right">
                               <span className={cn("inline-block rounded-full border px-2 py-0.5 text-xs whitespace-nowrap", status.style)}>{status.label}</span>
@@ -418,7 +510,13 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
                 {notes.map((n) => {
                   const inner = (
                     <span className="flex items-start gap-3">
-                      <span aria-hidden className={cn("mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full", n.unread ? "bg-wl-lime-soft text-wl-lime-text" : "bg-wl-chrome-soft text-wl-ink-soft")}>
+                      <span
+                        aria-hidden
+                        className={cn(
+                          "mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full",
+                          n.unread ? "bg-wl-lime-soft text-wl-lime-text" : "bg-wl-chrome-soft text-wl-ink-soft",
+                        )}
+                      >
                         <Bell className="size-4" />
                       </span>
                       <span className="min-w-0">
@@ -427,7 +525,17 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
                       </span>
                     </span>
                   );
-                  return <li key={n.id}>{n.href ? <Link href={n.href} className="block rounded-xl hover:bg-wl-chrome-soft/60">{inner}</Link> : inner}</li>;
+                  return (
+                    <li key={n.id}>
+                      {n.href ? (
+                        <Link href={n.href} className="block rounded-xl hover:bg-wl-chrome-soft/60">
+                          {inner}
+                        </Link>
+                      ) : (
+                        inner
+                      )}
+                    </li>
+                  );
                 })}
               </ul>
             )}
@@ -481,7 +589,10 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
                 {people.map((p) => (
                   <li key={p.id}>
                     <Link href={`/users/${p.id}`} className="flex items-center gap-3 rounded-xl p-1 hover:bg-wl-chrome-soft/60">
-                      <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-full bg-wl-lime-soft text-xs font-medium text-wl-lime-text">
+                      <span
+                        aria-hidden
+                        className="flex size-8 shrink-0 items-center justify-center rounded-full bg-wl-lime-soft text-xs font-medium text-wl-lime-text"
+                      >
                         {initials(p.name)}
                       </span>
                       <span className="min-w-0 flex-1 truncate text-sm">{p.name}</span>
@@ -494,10 +605,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           </section>
 
           {isProvider && pending > 0 ? (
-            <Link
-              href="/requests"
-              className="flex items-center gap-3 rounded-2xl bg-wl-pending-tint p-3 text-sm text-wl-pending-text hover:opacity-90"
-            >
+            <Link href="/requests" className="flex items-center gap-3 rounded-2xl bg-wl-pending-tint p-3 text-sm text-wl-pending-text hover:opacity-90">
               <Inbox aria-hidden className="size-5 shrink-0" />
               {t("kpi.waiting", { count: pending })}
             </Link>

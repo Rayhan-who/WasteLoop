@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import { useFormatter, useTranslations } from "next-intl";
 
 const W = 320;
@@ -19,6 +20,7 @@ export function MonthlyArea({ points }: { points: { month: string; kg: number }[
   const id = useId();
   const svgRef = useRef<SVGSVGElement>(null);
   const [hover, setHover] = useState<number | null>(null);
+  const reduce = useReducedMotion();
 
   const months = points.map((p) => new Date(p.month));
   const peak = Math.max(1, ...points.map((p) => p.kg));
@@ -65,8 +67,18 @@ export function MonthlyArea({ points }: { points: { month: string; kg: number }[
           </linearGradient>
         </defs>
         <line x1={PAD.left} x2={W - PAD.right} y1={base} y2={base} stroke="var(--wl-border)" strokeWidth="1" />
-        <path d={area} fill={`url(#${id}-fill)`} />
-        <path d={line} fill="none" stroke="var(--wl-lime-mark)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+        <motion.path d={area} fill={`url(#${id}-fill)`} initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, delay: 0.6 }} />
+        <motion.path
+          d={line}
+          fill="none"
+          stroke="var(--wl-lime-mark)"
+          strokeWidth="2"
+          strokeLinejoin="round"
+          strokeLinecap="round"
+          initial={reduce ? false : { pathLength: 0 }}
+          animate={{ pathLength: 1 }}
+          transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
+        />
         {hover !== null ? (
           <>
             <line x1={x(hover)} x2={x(hover)} y1={PAD.top - 6} y2={base} stroke="var(--wl-ink-muted)" strokeWidth="1" strokeDasharray="3 3" />

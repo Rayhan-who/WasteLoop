@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { motion } from "motion/react";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { APP_NAV } from "@/lib/nav";
@@ -39,20 +40,28 @@ export function SidebarNav({ items, unread }: NavProps) {
   const nav = useNav(items);
 
   return (
-    <nav aria-label={tCommon("mainNavigation")} className="sticky top-16 hidden h-[calc(100dvh-4rem)] w-60 shrink-0 flex-col gap-1 border-r border-wl-border bg-wl-surface p-3 md:flex print:hidden">
+    <nav aria-label={tCommon("mainNavigation")} className="sticky top-16 hidden h-[calc(100dvh-4rem)] w-60 shrink-0 flex-col gap-1 border-r border-wl-border bg-wl-surface/70 p-3 backdrop-blur md:flex print:hidden">
       {nav.map((item) => (
         <Link
           key={item.href}
           href={item.href}
           aria-current={item.active ? "page" : undefined}
           className={cn(
-            "relative flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm transition-colors",
-            item.active ? "bg-wl-inverse text-wl-on-inverse" : "text-wl-ink-soft hover:bg-wl-chrome-soft hover:text-wl-ink",
+            "group relative flex min-h-11 items-center gap-3 rounded-2xl px-3 text-sm transition-colors",
+            item.active ? "font-medium text-wl-on-lime" : "text-wl-ink-soft hover:bg-wl-chrome-soft hover:text-wl-ink",
           )}
         >
-          <item.icon aria-hidden className="size-5" />
-          {t(item.label)}
-          {item.label === "notifications" ? <UnreadDot count={unread} className="static ml-auto" /> : null}
+          {/* The lime pill glides to the active item. */}
+          {item.active ? (
+            <motion.span layoutId="sidebar-active" aria-hidden className="absolute inset-0 rounded-2xl bg-wl-lime" transition={{ type: "spring", stiffness: 420, damping: 34 }} />
+          ) : null}
+          <item.icon aria-hidden className="relative size-5 transition-transform duration-300 group-hover:scale-110" />
+          <span className="relative">{t(item.label)}</span>
+          {item.label === "notifications" && unread > 0 ? (
+            <span className="relative ml-auto">
+              <UnreadDot count={unread} className="static" />
+            </span>
+          ) : null}
         </Link>
       ))}
     </nav>
@@ -70,7 +79,7 @@ export function BottomTabs({ items, unread }: NavProps) {
   return (
     <nav
       aria-label={tCommon("mainNavigation")}
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-wl-border bg-wl-surface pb-[env(safe-area-inset-bottom)] md:hidden print:hidden"
+      className="wl-glass fixed inset-x-0 bottom-0 z-40 border-t border-wl-border pb-[env(safe-area-inset-bottom)] md:hidden print:hidden"
     >
       <ul className="grid" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
         {tabs.map((item) => (
@@ -79,12 +88,15 @@ export function BottomTabs({ items, unread }: NavProps) {
               href={item.href}
               aria-current={item.active ? "page" : undefined}
               className={cn(
-                "flex min-h-16 flex-col items-center justify-center gap-1 text-xs",
+                "flex min-h-16 flex-col items-center justify-center gap-0.5 text-[11px]",
                 item.active ? "font-medium text-wl-ink" : "text-wl-ink-muted",
               )}
             >
-              <span className="relative">
-                <item.icon aria-hidden className={cn("size-6", item.active && "stroke-[2.25]")} />
+              <span className="relative flex h-8 w-14 items-center justify-center">
+                {item.active ? (
+                  <motion.span layoutId="tab-active" aria-hidden className="absolute inset-0 rounded-full bg-wl-lime" transition={{ type: "spring", stiffness: 420, damping: 34 }} />
+                ) : null}
+                <item.icon aria-hidden className={cn("relative size-5", item.active && "stroke-[2.25] text-wl-on-lime")} />
                 {item.label === "notifications" ? <UnreadDot count={unread} className="-top-1.5 -right-2.5" /> : null}
               </span>
               {t(item.label)}

@@ -28,10 +28,15 @@ export function ListingImage({
   return (
     <div className={cn("relative overflow-hidden bg-wl-chrome-soft", className)}>
       {photoUrl ? (
-        <Image src={photoUrl} alt={alt} fill sizes={sizes} className="object-cover" />
+        <Image src={photoUrl} alt={alt} fill sizes={sizes} className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105" />
       ) : (
-        <div className="flex h-full w-full items-center justify-center">
-          <Icon aria-hidden strokeWidth={1.25} className={cn("size-16 opacity-80", style.iconColor)} />
+        <div className={cn("relative flex h-full w-full items-center justify-center", style.tint)}>
+          {/* soft light and texture so photo-less listings still feel crafted */}
+          <span aria-hidden className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgb(255_255_255/0.55),transparent_60%)] dark:bg-[radial-gradient(circle_at_30%_20%,rgb(255_255_255/0.08),transparent_60%)]" />
+          <span aria-hidden className="wl-dots absolute inset-0 opacity-60" />
+          <span className="relative flex size-20 items-center justify-center rounded-full bg-wl-surface/85 shadow-[var(--shadow-lift)] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-110 group-hover:rotate-6">
+            <Icon aria-hidden strokeWidth={1.5} className={cn("size-9", style.iconColor)} />
+          </span>
         </div>
       )}
     </div>
@@ -50,19 +55,19 @@ export function ListingCard({ listing, photoUrl, now }: { listing: ListingCardDa
   return (
     <Link
       href={`/listings/${listing.id}`}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-wl-border bg-wl-surface transition-shadow hover:shadow-[0_12px_32px_-16px_rgb(0_0_0/0.35)]"
+      className="wl-lift group flex h-full flex-col overflow-hidden rounded-3xl border border-wl-border bg-wl-surface hover:border-wl-lime-mark/50"
     >
       <div className="relative">
-        <ListingImage type={type} photoUrl={photoUrl} alt={listing.title ?? ""} className="aspect-[4/3]" sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" />
-        <StreamChip type={type} className="absolute top-3 left-3 shadow-sm" />
+        <ListingImage type={type} photoUrl={photoUrl} alt={listing.title ?? ""} className="m-2 aspect-[4/3] rounded-[1.25rem]" sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" />
+        <StreamChip type={type} className="absolute top-5 left-5 shadow-sm" />
         {listing.status === "reserved" ? (
-          <span className="absolute top-3 right-3 rounded-full bg-wl-pending-tint px-2.5 py-1 text-xs font-medium text-wl-pending-text">
+          <span className="absolute top-5 right-5 rounded-full bg-wl-pending-tint px-2.5 py-1 text-xs font-medium text-wl-pending-text">
             {tStatus("reserved")}
           </span>
         ) : null}
       </div>
-      <div className="flex flex-1 flex-col gap-2 p-4">
-        <h3 className="line-clamp-2 font-medium text-wl-ink group-hover:underline group-hover:underline-offset-4">{listing.title}</h3>
+      <div className="flex flex-1 flex-col gap-2 px-4 pt-2 pb-4">
+        <h3 className="line-clamp-2 font-display text-[1.05rem] font-semibold text-wl-ink">{listing.title}</h3>
         <div className="flex items-center justify-between gap-2">
           <span className="text-sm text-wl-ink-soft">
             <Quantity value={Number(listing.quantity_value)} unit={listing.quantity_unit as QuantityUnit} />

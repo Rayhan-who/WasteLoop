@@ -5,6 +5,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { PageBanner } from "@/components/app-shell/page-banner";
 import { CategoryTabs, MoreFilters, OfferFilter, ViewToggle } from "@/components/listings/category-tabs";
 import { ListingCard } from "@/components/listings/listing-card";
+import { Stagger, StaggerItem } from "@/components/motion/reveal";
 import { LocationBar } from "@/components/listings/location-bar";
 import { SaveSearch } from "@/components/listings/save-search";
 import { MarketMapLoader } from "@/components/map/market-map-loader";
@@ -101,13 +102,13 @@ export default async function MarketplacePage({ searchParams }: PageProps<"/mark
             <p className="text-xs text-wl-ink-muted">{t("mapPrivacy")}</p>
           </>
         ) : (
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <Stagger as="ul" className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {page.listings.map((listing, i) => (
-              <li key={listing.id}>
+              <StaggerItem as="li" key={listing.id}>
                 <ListingCard listing={listing} photoUrl={photos[i]} now={now} />
-              </li>
+              </StaggerItem>
             ))}
-          </ul>
+          </Stagger>
         )}
 
         {!isMap && pages > 1 ? (

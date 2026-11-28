@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import { useFormatter, useTranslations } from "next-intl";
 import { WASTE_STREAM_STYLES } from "@/lib/design/streams";
 import type { WasteType } from "@/lib/domain";
@@ -23,6 +24,7 @@ export function WasteDonut({ data }: { data: { type: WasteType; kg: number }[] }
   const tStreams = useTranslations("streams");
   const format = useFormatter();
   const [active, setActive] = useState<WasteType | null>(null);
+  const reduce = useReducedMotion();
 
   const total = data.reduce((s, d) => s + d.kg, 0);
   const kg = (v: number) => format.number(v, { maximumFractionDigits: v < 10 ? 1 : 0 });
@@ -42,16 +44,19 @@ export function WasteDonut({ data }: { data: { type: WasteType; kg: number }[] }
         <svg viewBox="0 0 160 160" className="size-full -rotate-90" aria-hidden>
           <circle cx="80" cy="80" r={R} fill="none" stroke="var(--wl-chrome-soft)" strokeWidth={STROKE} />
           {total > 0
-            ? segments.map((s) => (
-                <circle
+            ? segments.map((s, i) => (
+                <motion.circle
                   key={s.type}
+                  // Each segment sweeps in, one after another.
+                  initial={reduce ? false : { strokeDasharray: `0 ${C}` }}
+                  animate={{ strokeDasharray: `${s.dash} ${C - s.dash}` }}
+                  transition={{ duration: 0.9, delay: 0.15 + i * 0.12, ease: [0.22, 1, 0.36, 1] }}
                   cx="80"
                   cy="80"
                   r={R}
                   fill="none"
                   stroke={WASTE_STREAM_STYLES[s.type].hueVar}
                   strokeWidth={active === s.type ? STROKE + 4 : STROKE}
-                  strokeDasharray={`${s.dash} ${C - s.dash}`}
                   strokeDashoffset={-s.offset}
                   className="cursor-pointer transition-[stroke-width] duration-150"
                   opacity={active && active !== s.type ? 0.35 : 1}

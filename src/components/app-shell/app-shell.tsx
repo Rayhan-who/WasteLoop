@@ -39,7 +39,7 @@ export async function AppShell({ profile, children }: { profile: CurrentProfile;
       >
         {tCommon("skipToContent")}
       </a>
-      <header className="sticky top-0 z-40 h-16 border-b border-wl-border bg-wl-chrome print:hidden">
+      <header className="wl-glass sticky top-0 z-40 h-16 border-b border-wl-border print:hidden">
         <div className="flex h-full items-center justify-between gap-3 px-4 md:px-6">
           <Logo href="/dashboard" />
           <div className="flex items-center gap-1">
