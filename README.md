@@ -96,6 +96,8 @@ The schema lives in hand-written SQL migrations in [`supabase/migrations/`](supa
 
 [`supabase/seed.sql`](supabase/seed.sql) creates eight demo accounts (password `WasteLoop#2026`) and 20 listings across Dhaka, in every stream, offer type and status. It also includes completed exchanges with reviews, a paid sale with a receipt, impact records, a verification queue and an open report.
 
+The demo listings in the hosted project have real photos (CC0 / public domain, found through Openverse and chosen by hand). Sources are listed in [`docs/demo-photo-credits.md`](docs/demo-photo-credits.md).
+
 | Account | Role |
 |---|---|
 | `admin@wasteloop.test` | Administrator |
