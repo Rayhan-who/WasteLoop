@@ -296,6 +296,62 @@
       "rising": "Demand for {stream} near you is rising.",
       "steady": "Demand for {stream} near you is steady.",
       "falling": "Demand for {stream} near you is falling."
+    },
+    "helloName": "Hello, {name}",
+    "overview": "Overview",
+    "details": "Details",
+    "kpi": {
+      "kg": "Waste diverted",
+      "kgValue": "{kg} kg",
+      "kgThisMonth": "+{kg} kg this month",
+      "nothingThisMonth": "Nothing yet this month",
+      "exchanges": "Exchanges completed",
+      "exchangesThisMonth": "{count, plural, one {+# this month} other {+# this month}}",
+      "live": "Live listings",
+      "waiting": "{count, plural, one {# request waiting for your reply} other {# requests waiting for your reply}}",
+      "noneWaiting": "No requests waiting",
+      "open": "Open requests",
+      "openNote": "Waiting for a reply or a pickup",
+      "co2": "CO₂ avoided",
+      "co2Value": "{kg} kg",
+      "co2Note": "Estimated from what you exchanged"
+    },
+    "donut": {
+      "title": "Waste by category",
+      "centre": "kg in total",
+      "kg": "{kg} kg",
+      "empty": "Your completed exchanges will appear here, split by category."
+    },
+    "monthly": {
+      "title": "Diverted per month",
+      "subtitle": "{kg} kg over the last 6 months",
+      "kg": "{kg} kg",
+      "aria": "Kilograms diverted per month over the last six months, {kg} kg in total. Use the arrow keys to read each month."
+    },
+    "recent": {
+      "title": "Recent exchanges",
+      "who": "With",
+      "amount": "Amount",
+      "status": "Status",
+      "kg": "≈ {kg} kg",
+      "completed": "Completed",
+      "empty": "No exchanges yet. Requests you send or receive will appear here."
+    },
+    "cta": {
+      "badge": "WasteLoop community",
+      "kg": "{kg} kg",
+      "kgNote": "kept out of landfill by everyone on WasteLoop",
+      "providerBody": "Have surplus today? Post it in under a minute and nearby takers will see it straight away.",
+      "takerBody": "Find surplus food, organics, recyclables and fuel near you, and request it in one tap."
+    },
+    "rail": {
+      "label": "Activity",
+      "notifications": "Notifications",
+      "noNotifications": "You're all caught up.",
+      "newListings": "New in the marketplace",
+      "people": "People you exchange with",
+      "noPeople": "People appear here once a request is accepted.",
+      "verified": "Verified organisation"
     }
   },
   "settings": {

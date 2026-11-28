@@ -34,6 +34,8 @@
   --wl-energy:#6D4AA6;  --wl-energy-tint:#EFEAF7;  --wl-energy-text:#3C3489;
   --wl-paperstream:#A87F19; --wl-paperstream-tint:#F7F0DF; --wl-paperstream-text:#5A4209;
   --wl-glass:#0593BF;   --wl-glass-tint:#E2F3F9;   --wl-glass-text:#064A63;
+  /* Dashboard lime accent (contrast-checked: text 5.3:1, marks 3.2:1, ink on lime 11.6:1). */
+  --wl-lime:#A6E22E; --wl-on-lime:#0F1A05; --wl-lime-text:#3D7A0A; --wl-lime-mark:#5FA00F; --wl-lime-soft:#EEF9DB;
   --wl-success:#1F6B47; --wl-success-tint:#E8F1EC;
   --wl-pending:#B45309; --wl-pending-tint:#FDF3E3; --wl-pending-text:#92400E;
   --wl-danger:#B42318;  --wl-info:#2563A8;
@@ -60,6 +62,7 @@
   --wl-energy:#A48BD4;  --wl-energy-tint:#201A2E;  --wl-energy-text:#CEC6E6;
   --wl-paperstream:#B36D2A; --wl-paperstream-tint:#2A1F12; --wl-paperstream-text:#EBCB9F;
   --wl-glass:#16B09B;   --wl-glass-tint:#0F2624;   --wl-glass-text:#A6E6DA;
+  --wl-lime:#B5F23D; --wl-on-lime:#0F1A05; --wl-lime-text:#B5F23D; --wl-lime-mark:#A6E22E; --wl-lime-soft:#1B2A0C;
   --wl-success:#4FA97B; --wl-success-tint:#17291F;
   --wl-pending:#F59E0B; --wl-pending-tint:#2B1D08; --wl-pending-text:#FCD34D;
   --wl-danger:#F87171;  --wl-info:#6BA3E0;
@@ -122,6 +125,11 @@
   --color-wl-glass: var(--wl-glass);
   --color-wl-glass-tint: var(--wl-glass-tint);
   --color-wl-glass-text: var(--wl-glass-text);
+  --color-wl-lime: var(--wl-lime);
+  --color-wl-on-lime: var(--wl-on-lime);
+  --color-wl-lime-text: var(--wl-lime-text);
+  --color-wl-lime-mark: var(--wl-lime-mark);
+  --color-wl-lime-soft: var(--wl-lime-soft);
   --color-wl-success: var(--wl-success);
   --color-wl-pending: var(--wl-pending);
   --color-wl-pending-tint: var(--wl-pending-tint);
