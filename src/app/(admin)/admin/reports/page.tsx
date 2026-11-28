@@ -29,7 +29,7 @@ export default async function AdminReportsPage() {
         const reporter = Array.isArray(r.reporter) ? r.reporter[0] : r.reporter;
         const open = r.status === "open";
         return (
-          <li key={r.id} className="space-y-2 rounded-2xl border border-wl-border bg-wl-surface p-4">
+          <li key={r.id} className="space-y-2 wl-card rounded-3xl border border-wl-border bg-wl-surface p-4">
             <div className="flex flex-wrap items-center gap-2">
               <span className={open ? "rounded-full bg-wl-pending-tint px-2.5 py-1 text-xs text-wl-pending-text" : "rounded-full bg-wl-chrome-soft px-2.5 py-1 text-xs"}>
                 {t(`status.${r.status as "open" | "actioned" | "dismissed"}`)}

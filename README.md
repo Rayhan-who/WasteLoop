@@ -23,7 +23,7 @@ WasteLoop connects **providers** (households, restaurants, grocery stores, cater
 | 10 | Impact tracking (FR-10.x) | ✅ Done |
 | 11 | Admin dashboard and audit log (FR-11.1–11.3) | ✅ Done |
 | 12 | Organisation verification and badges (FR-2.x) | ✅ Done |
-| 13 | Polish, accessibility, full traceability, deployment guide | ⏳ |
+| 13 | Polish, accessibility, full traceability, deployment guide | ✅ Done |
 
 ## Tech stack
 
@@ -70,6 +70,8 @@ In the Supabase dashboard under **Authentication → URL Configuration**:
 Sign-up confirmation and password-reset e-mails land on [`/auth/confirm`](src/app/auth/confirm/route.ts). That route accepts both Supabase's default PKCE link (`?code=`) and the token-hash link that Supabase recommends for server-side rendering. To use the token-hash style, set the **Confirm signup** template link to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/dashboard`, and the **Reset password** template link to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/reset-password`.
 | `npm run demo:listings` | Add or refresh 13 demo listings from the demo providers (re-run before a demo; listings drop out when their pickup window ends) |
 | `npm run db:types` | Regenerate `src/lib/supabase/database.types.ts` from the migrations |
+| `npm run ml:labels` | Rebuild `public/ml/waste-labels.json` (photo classifier descriptions) after editing `src/lib/ml/clip/prompts.ts` |
+| `npm run eval:vision -- <dataset-resized> [n\|all] [--split dev\|test]` | Measure the photo classifier on the TrashNet dataset |
 
 ### Database
 
@@ -139,35 +141,37 @@ tests/            unit tests; db/ runs migrations + RLS tests in PGlite
 
 ## Visual design
 
-The palette lives in [`src/app/globals.css`](src/app/globals.css) and is the only set of colours the app uses. The default Tailwind palette is removed (`--color-*: initial`), so classes like `bg-green-500` produce no CSS.
+The palette lives in [`src/app/globals.css`](src/app/globals.css) and is the only set of colours the app uses. The default Tailwind palette is removed (`--color-*: initial`), so classes like `bg-green-500` or `text-white` produce no CSS: always use `wl-*` tokens.
 
-**Theme: black and white, mostly white** (the product owner's design direction, replacing the original navy/paper palette):
+**Theme: premium lime and charcoal** (the product owner's reference screens; see decisions 32 and 69):
 
 | Colour | Job |
 |---|---|
-| White / near-white | Page background (`wl-paper`), cards and header (`wl-surface`, `wl-chrome`) |
-| Black | Text, primary buttons, active navigation, the auth-card header band and page banners (`wl-primary`, `wl-inverse`) |
-| Neutral greys | Borders, secondary text, disabled and expired items |
-| Logo green `#1F6B47` | The logo, success, verified badges, "free / donation" badges, impact figures |
-| Logo burgundy `#7B2D3B` | The logo and money only: prices, payments, receipts |
+| Soft green-tinted white / white | Page background (`wl-paper`), cards and header (`wl-surface`, `wl-chrome`) in light mode |
+| Charcoal `#1C1C1C`–`#343434` | Dark mode surfaces, page banners and the wallet card in both modes |
+| Lime `#B4E33F` | Accent: active navigation pill, key buttons, highlights, charts, your chat bubbles |
+| Black | Text and primary buttons (white in dark mode) |
+| Logo green / burgundy | The logo; green for success, burgundy for money |
 | Amber | Reserved and pending states only |
-| Four stream colours | Category chips, category-tab icons and map pins only, via [`WASTE_STREAM_STYLES`](src/lib/design/streams.ts) |
+| Six stream colours | Category chips, icons and map pins only, via [`WASTE_STREAM_STYLES`](src/lib/design/streams.ts) |
 
-Dark mode is the inverse: black page, white text and buttons.
+All text colours meet WCAG AA contrast (4.5:1) in both modes; they were checked with axe-core on every page (decision 71).
 
-**Logo:** [`src/components/layout/logo.tsx`](src/components/layout/logo.tsx) redraws the supplied mark (a ring with a green half and a burgundy half) as SVG; [`src/app/icon.svg`](src/app/icon.svg) is the browser-tab icon.
+**Type:** Plus Jakarta Sans (600–800) for headlines and key numbers, Inter (400–600) for text, Hind Siliguri for Bangla.
+
+**Motion:** page transitions, staggered entrances, count-up numbers, charts that draw in, cards that lift on hover. Everything is switched off when the device asks for reduced motion.
+
+**Logo:** [`src/components/layout/logo.tsx`](src/components/layout/logo.tsx) redraws the supplied mark as SVG; [`src/app/icon.svg`](src/app/icon.svg) is the browser-tab icon.
 
 **Layouts:**
 
-- **Login first:** there is no public page. Anyone not signed in lands on the login page. The auth pages (login, register, password reset) use a full-page layout: truck illustration plus the "member login" card with a black header band, pill inputs and a pill button, with the "connection platform only" notice underneath.
-- **Signed in** (the app): a white top bar with the logo, notifications bell and settings; a left sidebar on desktop and a bottom tab bar on phones, modelled on the supplied mobile design; black wave banners at the top of each page.
-- **Theme default:** light (mostly white) for everyone. Dark mode and "same as device" are available in Settings → Theme.
-
-Fonts: Inter for Latin script and Hind Siliguri for Bangla (applied on `:lang(bn)`), weights 400 and 500 only.
+- **Login first:** there is no public page. The auth pages show a three-line hero with live public counters and an animated globe of the six streams, next to a glass form card.
+- **Signed in:** a glass top bar (logo, live notifications bell, settings), a left sidebar on desktop and a bottom tab bar on phones, with a lime pill that glides to the active item; charcoal banners at the top of each page.
+- **Theme default:** light. Dark mode and "same as device" are in Settings → Theme.
 
 ## Requirement traceability
 
-Every FR ID from the SRS maps to the file(s) that implement it. This table grows each milestone and is completed in milestone 13.
+Every FR ID from the SRS maps to the file(s) that implement it, together with the features the product owner added during the build (rows marked —).
 
 | FR | Requirement | Implemented in |
 |---|---|---|
@@ -306,7 +310,7 @@ Choices made where the brief was ambiguous or the toolchain had changed.
 57. **In-app is the only default channel.** E-mail and SMS are opt-in per group in Settings. A notification type the user has switched off in-app is stored already read, so it never shows on the badge. Only a console dispatcher exists; Resend (e-mail) and an SMS gateway plug into [`src/lib/notifications/dispatchers.ts`](src/lib/notifications/dispatchers.ts).
 58. **The payment callback uses the service role.** The gateway's callback is not a signed-in user, so [`src/app/api/payments/callback/route.ts`](src/app/api/payments/callback/route.ts) verifies the provider's signature and then records the result with the server-only admin client. `payment_record_result()` is executable by the service role only and is idempotent, so a repeated callback changes nothing.
 59. **Pay before handover.** For-sale listings cannot be completed until paid. Cancelling a paid exchange marks the transaction refunded; with a real gateway the refund call goes in the same place.
-60. **Crons run hourly, and Vercel Hobby only allows daily crons.** [`vercel.json`](vercel.json) schedules both jobs hourly, which needs a Pro plan. On Hobby, change both schedules to once a day, or call the two `/api/cron/*` routes hourly from an external scheduler (for example GitHub Actions) with the `CRON_SECRET` bearer token. Listings still disappear from search the moment they expire (decision 20); only the status flip and reminders are delayed.
+60. **Hourly jobs on a free plan.** Vercel's Hobby plan runs crons at most once a day, so [`vercel.json`](vercel.json) keeps a daily fallback and a free GitHub Actions workflow ([`.github/workflows/cron.yml`](.github/workflows/cron.yml)) calls both `/api/cron/*` routes every hour with the `CRON_SECRET` bearer token. On Vercel Pro, change the two schedules to `0 * * * *` and `30 * * * *` and the workflow can be disabled. Listings still disappear from search the moment they expire (decision 20); only the status flip and reminders depend on the schedule.
 61. **Impact counts once per side.** A completed pickup writes one `impact_records` row for the provider (given) and one for the taker (collected). Community totals count each exchange once.
 62. **Suspended users see only a notice.** The `(app)` layout shows a suspension screen with a sign-out button. The real enforcement is in the database (`is_active_user()` in RLS and every exchange RPC).
 63. **Erasing a user deletes the auth user** with the service-role admin API, which cascades through their data. If that fails, the profile is anonymised and the account banned instead. Either way the removal request is closed and the action is audited.
@@ -317,6 +321,8 @@ Choices made where the brief was ambiguous or the toolchain had changed.
 68. **Suggest, never decide.** The suggestion card shows what Claude saw and the suggested category, and the provider taps "Use this" to apply it. The earlier stub pre-selected the category; that was removed so a wrong guess can never be published unnoticed (SRS §4.8).
 69. **Premium redesign (product owner's reference screens).** The palette moves to the references' lime `#B4E33F` with charcoal greys (`#2A2A2A` / `#343434` in dark mode) and soft green-tinted neutrals in light mode. Headlines use Plus Jakarta Sans at 600–800, and body text Inter up to 600; this supersedes decision 6 (two weights only). Muted text was darkened to meet 4.5:1 contrast in both modes (it was 3.5:1). Motion uses the `motion` library and CSS keyframes: page transitions, staggered entrances, numbers that count up, charts that draw in, cards that lift on hover, and a sliding lime pill for the active menu item. All of it is decorative, and every animation is switched off when the operating system asks for reduced motion. The login and register pages became a hero with a three-line headline, live public counters and an original animated SVG globe of the six streams. That replaces the Storyset truck illustration and its attribution, which supersedes decision 38. The theme deliberately clears Tailwind's default colours, so new code must use `wl-*` tokens: `text-white` silently does nothing, which hid the banner title in light mode until it was found in a screenshot check.
 70. **Wallet with demo credit.** Added at the product owner's request: every member has a BDT wallet, starting with ৳5,000. The balance is the sum of an append-only ledger written only by triggers. A paid sale moves the price from buyer to seller, a refund moves it back, and `payment_start` refuses a purchase the buyer cannot afford. Because the platform notice says WasteLoop does not hold funds, the balance is labelled **demo balance** everywhere and no real money can enter or leave. "Add money" and "Withdraw" are disabled with a "coming soon" note. bKash, SSLCommerz and bank transfer appear as brand-coloured wordmark badges, not the providers' logo artwork: their official assets come with a merchant agreement. Making the wallet real needs a licensed payment partner (Bangladesh Bank rules for e-money and payment services), the providers' APIs behind the existing `PaymentProvider` interface, and a review of the platform notice.
+71. **Accessibility is measured, not assumed.** Milestone 13 ran axe-core (WCAG 2.1 A/AA) in a real browser on every page: signed out and signed in, provider and admin, light and dark, desktop and phone width, English and Bangla. It found and fixed muted text at 3.5–4.5:1 (now 5:1 or better in both modes), a too-faint orange on the SSLCommerz badge, an unnamed draggable map pin, Latin digits on the bell badge where the label used Bangla digits, and grey status badges at 4.35:1. All audited pages now report no violations. Animations are disabled for reduced motion, and the audit runs with reduced motion so faded-in content is checked at full opacity.
+72. **Only browser-side text is sent to the browser.** The root layout passes [`CLIENT_NAMESPACES`](src/i18n/client-namespaces.ts) to the client provider instead of the whole catalogue; server-only text (notification messages, receipts, impact rules, wallet history labels…) stays on the server. [`tests/client-namespaces.test.ts`](tests/client-namespaces.test.ts) derives the real set from every "use client" module and its imports, so a missing namespace fails the test suite rather than breaking a page. The saving is about 13%, because most text belongs to interactive forms; splitting further per route is possible but riskier.
 
 ## Payments
 
@@ -331,4 +337,49 @@ WasteLoop never holds money. A provider takes the payment and reports the outcom
 
 ## Deployment (Vercel + Supabase)
 
-_Written in milestone 13._
+WasteLoop runs on Vercel (the Next.js app) and Supabase (database, auth, storage, realtime). Both have free plans that are enough for a pilot.
+
+### 1. Supabase
+
+1. Create a project at [supabase.com](https://supabase.com) (region: Singapore is closest to Bangladesh).
+2. **SQL Editor:** run every file in [`supabase/migrations/`](supabase/migrations/) **in numeric order**, `001` to `017`, one at a time. They create the tables, row-level security, storage buckets and functions.
+3. Optional, for a demo: run [`supabase/seed.sql`](supabase/seed.sql) for the demo accounts and listings, then `npm run demo:listings` locally to refresh their pickup windows. Do **not** seed a production project.
+4. **Project Settings → API:** copy the project URL, the `anon` key and the `service_role` key.
+5. **Authentication → URL Configuration:** set **Site URL** to your Vercel address and add `https://<your-domain>/**` to **Redirect URLs** (see [Supabase Auth settings](#supabase-auth-settings)).
+6. **Authentication → Emails:** Supabase's built-in mailer is limited to a few e-mails an hour. For real users, add your own SMTP server (for example Resend, Brevo or Amazon SES) under **SMTP Settings**.
+7. **Make yourself an admin:** after signing up, run `insert into public.user_roles (user_id, role) values ('<your user id>', 'admin');` in the SQL Editor.
+
+### 2. Vercel
+
+1. At [vercel.com](https://vercel.com), sign in with GitHub and **Import** this repository. The framework is detected as Next.js; keep the default build settings.
+2. **Environment Variables** (all environments), copied from your `.env.local` and explained in [`.env.example`](.env.example):
+
+   | Variable | Value |
+   |---|---|
+   | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
+   | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase `anon` key |
+   | `SUPABASE_SERVICE_ROLE_KEY` | Supabase `service_role` key (server only, never `NEXT_PUBLIC_`) |
+   | `NEXT_PUBLIC_SITE_URL` | Your Vercel address, e.g. `https://wasteloop.vercel.app` |
+   | `CRON_SECRET` | A long random string |
+   | `PAYMENT_PROVIDER` | `mock` |
+   | `PAYMENT_MOCK_SECRET` | Optional; another long random string |
+   | `NOTIFICATION_DISPATCHER` | `console` |
+   | `NOMINATIM_USER_AGENT` | `WasteLoop/1.0 (+https://<your-domain>)` |
+   | `ML_SUGGEST_CATEGORY` | `true` to turn on photo suggestions; the other `ML_*` flags stay `false` |
+
+3. **Deploy.** When it finishes, open the address, and if it differs from what you entered, update `NEXT_PUBLIC_SITE_URL` and the Supabase Site URL, then redeploy.
+
+### 3. Scheduled jobs
+
+`vercel.json` runs listing expiry and pickup reminders once a day, which is all the Hobby plan allows. For hourly runs, add two **GitHub → Settings → Secrets and variables → Actions** secrets: `WASTELOOP_URL` (your site address) and `CRON_SECRET` (same value as in Vercel). The workflow in [`.github/workflows/cron.yml`](.github/workflows/cron.yml) then calls both jobs every hour; run it once by hand from the **Actions** tab to check.
+
+### 4. Check the live site
+
+- Register a new account, confirm the e-mail and log in. The dashboard wallet should show ৳5,000.
+- Post a listing with a photo. The category suggestion appears after the first photo; the first time it downloads the model to the browser.
+- From a second account with a taker role, request it; accept, agree a time and confirm the handover from both sides. Check notifications and the Impact page.
+- As admin, open `/admin`.
+
+### Custom domain
+
+In Vercel → **Settings → Domains**, add your domain and follow the DNS instructions. Then update `NEXT_PUBLIC_SITE_URL`, the Supabase Site URL and Redirect URLs, and the `WASTELOOP_URL` GitHub secret.

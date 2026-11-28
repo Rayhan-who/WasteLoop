@@ -18,7 +18,7 @@ export default async function AuditPage() {
   return (
     <div className="space-y-3">
       <p className="text-sm text-wl-ink-soft">{t("note")}</p>
-      <div className="overflow-x-auto rounded-2xl border border-wl-border bg-wl-surface">
+      <div className="overflow-x-auto wl-card rounded-3xl border border-wl-border bg-wl-surface">
         <table className="w-full min-w-[40rem] text-sm">
           <caption className="sr-only">{t("caption")}</caption>
           <thead>

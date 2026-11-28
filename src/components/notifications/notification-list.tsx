@@ -44,7 +44,7 @@ export function NotificationList({ items }: { items: RenderedNotification[] }) {
           </Button>
         </div>
       ) : null}
-      <ul className="divide-y divide-wl-border overflow-hidden rounded-2xl border border-wl-border bg-wl-surface">
+      <ul className="divide-y divide-wl-border overflow-hidden wl-card rounded-3xl border border-wl-border bg-wl-surface">
         {items.map((n) => {
           const content = (
             <div className="flex gap-3 p-4">

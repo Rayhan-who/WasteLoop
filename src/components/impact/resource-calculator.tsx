@@ -48,7 +48,7 @@ export function ResourceCalculator({ myTotals }: { myTotals: Partial<Record<Wast
   const own = WASTE_TYPES.filter((w) => (myTotals[w] ?? 0) > 0);
 
   return (
-    <section aria-labelledby={`${id}-title`} className="space-y-4 rounded-2xl border border-wl-border bg-wl-surface p-5">
+    <section aria-labelledby={`${id}-title`} className="space-y-4 wl-card rounded-3xl border border-wl-border bg-wl-surface p-5">
       <div className="flex items-start gap-3">
         <Calculator aria-hidden className="mt-0.5 size-6 shrink-0 text-wl-success" />
         <div>

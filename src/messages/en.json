@@ -938,7 +938,7 @@
       "paidByYou": "You have paid.",
       "paidToYou": "The taker has paid.",
       "receipt": "View receipt",
-      "disclaimer": "Demo payments: no real money moves.",
+      "disclaimer": "Demo payment: paid from your WasteLoop wallet. No real money moves.",
       "success": "Payment received. Thank you!",
       "failedNotice": "The payment did not go through. You have not been charged; you can try again."
     },

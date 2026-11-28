@@ -96,7 +96,7 @@ export default async function ImpactPage() {
                 { icon: Handshake, label: t("org.partners"), value: format.number(partners) },
                 { icon: Cloud, label: t("org.co2"), value: t("org.co2Value", { kg: n(potential.co2eKg) }) },
               ].map((tile) => (
-                <div key={tile.label} className="rounded-2xl border border-wl-border bg-wl-surface p-5">
+                <div key={tile.label} className="wl-card rounded-3xl border border-wl-border bg-wl-surface p-5">
                   <p className="flex items-center gap-2 text-sm text-wl-ink-soft">
                     <tile.icon aria-hidden className="size-4" />
                     {tile.label}
@@ -106,7 +106,7 @@ export default async function ImpactPage() {
               ))}
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-2xl border border-wl-border bg-wl-surface p-5">
+              <div className="wl-card rounded-3xl border border-wl-border bg-wl-surface p-5">
                 <p className="flex items-center gap-2 text-sm text-wl-ink-soft">
                   <Zap aria-hidden className="size-4" />
                   {t("org.electricity")}
@@ -114,7 +114,7 @@ export default async function ImpactPage() {
                 <p className="mt-1 text-3xl font-medium text-wl-success">{t("org.kwh", { kwh: n(potential.electricityKwh) })}</p>
                 <p className="mt-1 text-xs text-wl-ink-muted">{t("org.electricityHint")}</p>
               </div>
-              <div className="rounded-2xl border border-wl-border bg-wl-surface p-5">
+              <div className="wl-card rounded-3xl border border-wl-border bg-wl-surface p-5">
                 <p className="flex items-center gap-2 text-sm text-wl-ink-soft">
                   <Flame aria-hidden className="size-4" />
                   {t("org.gas")}
@@ -125,7 +125,7 @@ export default async function ImpactPage() {
             </div>
           </section>
         ) : (
-          <p className="flex items-start gap-3 rounded-2xl border border-wl-border bg-wl-surface p-4 text-sm text-wl-ink-soft">
+          <p className="flex items-start gap-3 wl-card rounded-3xl border border-wl-border bg-wl-surface p-4 text-sm text-wl-ink-soft">
             <Building2 aria-hidden className="mt-0.5 size-5 shrink-0" />
             <span>
               {t("org.unlock")}{" "}
@@ -148,15 +148,15 @@ export default async function ImpactPage() {
         ) : (
           <>
             <section aria-label={t("totalsLabel")} className="grid gap-3 sm:grid-cols-3">
-              <div className="rounded-2xl border border-wl-border bg-wl-surface p-5">
+              <div className="wl-card rounded-3xl border border-wl-border bg-wl-surface p-5">
                 <p className="text-sm text-wl-ink-soft">{t("total")}</p>
                 <p className="text-3xl font-medium text-wl-success">{t("kg", { kg: n(total) })}</p>
               </div>
-              <div className="rounded-2xl border border-wl-border bg-wl-surface p-5">
+              <div className="wl-card rounded-3xl border border-wl-border bg-wl-surface p-5">
                 <p className="text-sm text-wl-ink-soft">{t("given")}</p>
                 <p className="text-2xl font-medium">{t("kg", { kg: n(given) })}</p>
               </div>
-              <div className="rounded-2xl border border-wl-border bg-wl-surface p-5">
+              <div className="wl-card rounded-3xl border border-wl-border bg-wl-surface p-5">
                 <p className="text-sm text-wl-ink-soft">{t("collected")}</p>
                 <p className="text-2xl font-medium">{t("kg", { kg: n(collected) })}</p>
               </div>
@@ -170,7 +170,7 @@ export default async function ImpactPage() {
             ) : null}
 
             <div className="grid gap-4 lg:grid-cols-2">
-              <section aria-labelledby="impact-streams" className="space-y-3 rounded-2xl border border-wl-border bg-wl-surface p-5">
+              <section aria-labelledby="impact-streams" className="space-y-3 wl-card rounded-3xl border border-wl-border bg-wl-surface p-5">
                 <h2 id="impact-streams" className="font-medium">
                   {t("byStream")}
                 </h2>
@@ -189,7 +189,7 @@ export default async function ImpactPage() {
                 </ul>
               </section>
 
-              <section aria-labelledby="impact-months" className="space-y-3 rounded-2xl border border-wl-border bg-wl-surface p-5">
+              <section aria-labelledby="impact-months" className="space-y-3 wl-card rounded-3xl border border-wl-border bg-wl-surface p-5">
                 <h2 id="impact-months" className="font-medium">
                   {t("byMonth")}
                 </h2>
@@ -220,14 +220,14 @@ export default async function ImpactPage() {
 
         {isOrg ? <ResourceCalculator myTotals={kgByStream} /> : null}
 
-        <section aria-labelledby="impact-community" className="rounded-2xl border border-wl-border bg-wl-surface p-5">
+        <section aria-labelledby="impact-community" className="wl-card rounded-3xl border border-wl-border bg-wl-surface p-5">
           <h2 id="impact-community" className="text-xs tracking-wide text-wl-ink-muted uppercase">
             {t("community")}
           </h2>
           <p className="mt-1 text-2xl font-medium text-wl-success">{t("kg", { kg: n(communityKg) })}</p>
         </section>
 
-        <details className="rounded-2xl border border-wl-border bg-wl-surface p-5 text-sm">
+        <details className="wl-card rounded-3xl border border-wl-border bg-wl-surface p-5 text-sm">
           <summary className="cursor-pointer font-medium">{t("howCalculated")}</summary>
           <p className="mt-2 text-wl-ink-soft">{t("howBody")}</p>
           <table className="mt-3 w-full">
@@ -249,7 +249,7 @@ export default async function ImpactPage() {
         </details>
 
         {isOrg ? (
-          <details className="rounded-2xl border border-wl-border bg-wl-surface p-5 text-sm">
+          <details className="wl-card rounded-3xl border border-wl-border bg-wl-surface p-5 text-sm">
             <summary className="cursor-pointer font-medium">{t("assumptions.title")}</summary>
             <p className="mt-2 text-wl-ink-soft">{t("assumptions.body")}</p>
             <ul className="mt-3 list-disc space-y-1.5 pl-5">

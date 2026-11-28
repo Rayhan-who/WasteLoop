@@ -55,7 +55,7 @@ export function LocationBar({
     : t("noLocation");
 
   return (
-    <div className="space-y-3 rounded-2xl border border-wl-border bg-wl-surface p-4">
+    <div className="space-y-3 wl-card rounded-3xl border border-wl-border bg-wl-surface p-4">
       <div className="flex flex-wrap items-center gap-2">
         <MapPin aria-hidden className="size-5 shrink-0 text-wl-ink-soft" />
         <p className="min-w-0 flex-1 text-sm">

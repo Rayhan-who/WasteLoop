@@ -70,7 +70,7 @@ export function PickupPanel({
   const theirConfirmed = pickup ? (side === "provider" ? pickup.takerConfirmed : pickup.providerConfirmed) : false;
 
   return (
-    <section aria-labelledby="pickup-heading" className="space-y-4 rounded-2xl border border-wl-border bg-wl-surface p-5">
+    <section aria-labelledby="pickup-heading" className="space-y-4 wl-card rounded-3xl border border-wl-border bg-wl-surface p-5">
       <h2 id="pickup-heading" className="flex items-center gap-2 text-lg font-medium">
         <CalendarClock aria-hidden className="size-5" />
         {t("title")}

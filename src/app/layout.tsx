@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Hind_Siliguri, Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { ThemeProvider } from "@/components/layout/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
+import { CLIENT_NAMESPACES } from "@/i18n/client-namespaces";
 import "./globals.css";
 
 // Body text: Inter 400/500/600.
@@ -46,7 +47,9 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const locale = await getLocale();
+  const [locale, messages] = await Promise.all([getLocale(), getMessages()]);
+  // Only the namespaces browser code reads (see src/i18n/client-namespaces.ts).
+  const clientMessages = Object.fromEntries(CLIENT_NAMESPACES.filter((ns) => ns in messages).map((ns) => [ns, messages[ns]]));
 
   return (
     <html
@@ -57,7 +60,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-full flex-col bg-wl-paper text-wl-ink">
         <ThemeProvider>
-          <NextIntlClientProvider>
+          <NextIntlClientProvider messages={clientMessages}>
             {children}
             <Toaster />
           </NextIntlClientProvider>

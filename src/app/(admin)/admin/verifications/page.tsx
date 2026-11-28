@@ -56,7 +56,7 @@ export default async function VerificationsPage({ searchParams }: PageProps<"/ad
           {orgs.map((o, i) => {
             const owner = Array.isArray(o.owner) ? o.owner[0] : o.owner;
             return (
-              <li key={o.id} className="space-y-3 rounded-2xl border border-wl-border bg-wl-surface p-4">
+              <li key={o.id} className="space-y-3 wl-card rounded-3xl border border-wl-border bg-wl-surface p-4">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <p className="font-medium">{o.legal_name}</p>

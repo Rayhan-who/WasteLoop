@@ -92,7 +92,7 @@ export default async function ExchangePage({ params, searchParams }: { params: P
 
         <div className="grid gap-5 lg:grid-cols-[3fr_2fr]">
           <div className="space-y-5">
-            <section className="space-y-4 rounded-2xl border border-wl-border bg-wl-surface p-5">
+            <section className="space-y-4 wl-card rounded-3xl border border-wl-border bg-wl-surface p-5">
               <div className="flex flex-wrap items-center gap-2">
                 <span className={cn("inline-flex rounded-full border px-2.5 py-1 text-sm", REQUEST_STATUS_STYLES[statusKey])}>{tStatus(statusKey)}</span>
                 <span className="text-sm text-wl-ink-soft">
@@ -164,7 +164,7 @@ export default async function ExchangePage({ params, searchParams }: { params: P
           </div>
 
           <div className="space-y-5">
-            <section className="space-y-3 rounded-2xl border border-wl-border bg-wl-surface p-5">
+            <section className="space-y-3 wl-card rounded-3xl border border-wl-border bg-wl-surface p-5">
               <div className="flex flex-wrap items-center gap-2">
                 <StreamChip type={row.waste_type as WasteType} />
                 <OfferBadge offer={row.offer_type as ListingOfferType} price={row.price_amount === null ? null : Number(row.price_amount)} currency={row.currency ?? "BDT"} />

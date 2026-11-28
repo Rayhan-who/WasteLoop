@@ -1,0 +1,37 @@
+# Hourly scheduled jobs for WasteLoop (FR-3.5 listing expiry, FR-6.2 pickup
+# reminders, e-mail/SMS dispatch).
+#
+# Vercel's Hobby plan runs crons at most once a day (vercel.json keeps a daily
+# fallback). This free GitHub Actions workflow calls the same endpoints every
+# hour with the same CRON_SECRET bearer token.
+#
+# Setup (GitHub → repository → Settings → Secrets and variables → Actions):
+#   WASTELOOP_URL  the deployed site, e.g. https://wasteloop.vercel.app
+#   CRON_SECRET    the same value as CRON_SECRET in Vercel
+# Until both are set, the job does nothing.
+name: Scheduled jobs
+
+on:
+  schedule:
+    - cron: "5 * * * *" # every hour at :05 (UTC)
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      URL: ${{ secrets.WASTELOOP_URL }}
+      SECRET: ${{ secrets.CRON_SECRET }}
+    steps:
+      - name: Skip when not configured
+        if: env.URL == '' || env.SECRET == ''
+        run: echo "WASTELOOP_URL / CRON_SECRET not set; nothing to do."
+      - name: Expire listings
+        if: env.URL != '' && env.SECRET != ''
+        run: curl --fail --silent --show-error -H "Authorization: Bearer $SECRET" "$URL/api/cron/expire-listings"
+      - name: Pickup reminders
+        if: env.URL != '' && env.SECRET != ''
+        run: curl --fail --silent --show-error -H "Authorization: Bearer $SECRET" "$URL/api/cron/pickup-reminders"

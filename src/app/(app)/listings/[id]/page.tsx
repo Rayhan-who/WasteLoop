@@ -105,7 +105,7 @@ export default async function ListingDetailPage({ params }: { params: Promise<Pa
         </div>
 
         <aside className="space-y-4">
-          <div className="space-y-4 rounded-2xl border border-wl-border bg-wl-surface p-5">
+          <div className="space-y-4 wl-card rounded-3xl border border-wl-border bg-wl-surface p-5">
             <div className="flex items-center justify-between gap-3">
               <span className="text-lg font-medium">
                 <Quantity value={Number(listing.quantity_value)} unit={listing.quantity_unit as QuantityUnit} />
@@ -198,7 +198,7 @@ export default async function ListingDetailPage({ params }: { params: Promise<Pa
             )}
           </div>
 
-          <div className="space-y-2 rounded-2xl border border-wl-border bg-wl-surface p-5">
+          <div className="space-y-2 wl-card rounded-3xl border border-wl-border bg-wl-surface p-5">
             <p className="text-xs tracking-wide text-wl-ink-muted uppercase">{t("postedBy")}</p>
             <Link href={`/users/${listing.provider_id}`} className="hover:underline">
               <ProviderName name={providerName} verified={listing.provider_verified ?? false} className="text-base font-medium" />

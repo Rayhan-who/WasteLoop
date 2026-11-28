@@ -24,7 +24,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     const t = await getTranslations("suspended");
     return (
       <main id="main" className="flex min-h-dvh items-center justify-center bg-wl-paper px-4">
-        <div className="w-full max-w-md space-y-4 rounded-2xl border border-wl-border bg-wl-surface p-6 text-center">
+        <div className="w-full max-w-md space-y-4 wl-card rounded-3xl border border-wl-border bg-wl-surface p-6 text-center">
           <div className="flex justify-center">
             <LogoMark className="size-10" />
           </div>

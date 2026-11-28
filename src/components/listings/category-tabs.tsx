@@ -103,7 +103,7 @@ export function MoreFilters({ filters, hasCentre, sort }: { filters: Marketplace
   const t = useTranslations("market");
   const active = [filters.radius, filters.collect, filters.verified || undefined, filters.sort].filter(Boolean).length;
   return (
-    <details open={active > 0} className="group rounded-2xl border border-wl-border bg-wl-surface">
+    <details open={active > 0} className="group wl-card rounded-3xl border border-wl-border bg-wl-surface">
       <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 text-sm font-medium [&::-webkit-details-marker]:hidden">
         <SlidersHorizontal aria-hidden className="size-4" />
         {t("moreFilters")}

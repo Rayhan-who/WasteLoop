@@ -31,7 +31,7 @@ export function ReviewForm({ requestId, otherName }: { requestId: string; otherN
     });
 
   return (
-    <section aria-labelledby="review-heading" className="space-y-3 rounded-2xl border border-wl-border bg-wl-surface p-5">
+    <section aria-labelledby="review-heading" className="space-y-3 wl-card rounded-3xl border border-wl-border bg-wl-surface p-5">
       <h2 id="review-heading" className="text-lg font-medium">
         {t("title", { name: otherName })}
       </h2>

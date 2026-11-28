@@ -20,7 +20,7 @@
   --wl-on-chrome-dim:#525252;
   /* "inverse" = the few solid-black areas (footer, auth card header, banners). */
   --wl-inverse:#0A0A0A; --wl-on-inverse:#FFFFFF; --wl-on-inverse-dim:#A3A3A3;
-  --wl-ink:#0A0A0A; --wl-ink-soft:#525252; --wl-ink-muted:#6E6E6E;
+  --wl-ink:#0A0A0A; --wl-ink-soft:#525252; --wl-ink-muted:#666666;
   --wl-grey-900:#171717; --wl-grey-700:#404040; --wl-grey-500:#737373;
   --wl-grey-300:#A3A3A3; --wl-grey-200:#D4D4D4; --wl-grey-100:#E5E5E5;
   --wl-primary:#0A0A0A; --wl-primary-dark:#2A2A2A; --wl-primary-tint:#F0F0F0;
@@ -49,7 +49,7 @@
   --wl-chrome:#121212; --wl-chrome-soft:#2A2A2A; --wl-on-chrome:#FAFAFA;
   --wl-on-chrome-dim:#A3A3A3;
   --wl-inverse:#1A1A1A; --wl-on-inverse:#FAFAFA; --wl-on-inverse-dim:#A3A3A3;
-  --wl-ink:#FAFAFA; --wl-ink-soft:#A3A3A3; --wl-ink-muted:#8C8C8C;
+  --wl-ink:#FAFAFA; --wl-ink-soft:#A3A3A3; --wl-ink-muted:#999999;
   --wl-grey-900:#FAFAFA; --wl-grey-700:#D4D4D4; --wl-grey-500:#A3A3A3;
   --wl-grey-300:#737373; --wl-grey-200:#404040; --wl-grey-100:#262626;
   --wl-primary:#FAFAFA; --wl-primary-dark:#D4D4D4; --wl-primary-tint:#2A2A2A;
@@ -65,7 +65,7 @@
   --wl-lime:#B4E33F; --wl-on-lime:#0F1A05; --wl-lime-text:#B4E33F; --wl-lime-mark:#A6E22E; --wl-lime-soft:#1B2A0C;
   --wl-success:#4FA97B; --wl-success-tint:#17291F;
   --wl-pending:#F59E0B; --wl-pending-tint:#2B1D08; --wl-pending-text:#FCD34D;
-  --wl-danger:#F87171;  --wl-info:#6BA3E0;
+  --wl-danger:#FB8A8A;  --wl-info:#6BA3E0;
 }
 
 /* ------------------------------------------------------------------------- *
@@ -205,6 +205,11 @@
   }
   body {
     @apply bg-wl-paper text-wl-ink;
+  }
+  /* Premium redesign: page and section headings use the display face. */
+  h1,
+  h2 {
+    font-family: var(--font-display);
   }
   b,
   strong,

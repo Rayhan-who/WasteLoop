@@ -66,7 +66,7 @@ export default function LocationPicker({
         />
         <ClickToPlace onPick={onChange} />
         <FollowValue value={value} />
-        {value ? <Marker position={[value.lat, value.lng]} icon={pinIcon} draggable eventHandlers={handlers} /> : null}
+        {value ? <Marker position={[value.lat, value.lng]} icon={pinIcon} draggable title={label} alt={label} eventHandlers={handlers} /> : null}
       </MapContainer>
     </div>
   );

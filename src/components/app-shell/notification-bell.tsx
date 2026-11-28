@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Bell } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
 
 /**
@@ -13,6 +13,7 @@ import { createClient } from "@/lib/supabase/client";
  */
 export function NotificationBell({ userId, initial }: { userId: string; initial: number }) {
   const t = useTranslations("nav");
+  const format = useFormatter();
   const [unread, setUnread] = useState(initial);
 
   useEffect(() => {
@@ -46,7 +47,8 @@ export function NotificationBell({ userId, initial }: { userId: string; initial:
           aria-hidden
           className="absolute top-1 right-1 flex min-w-5 items-center justify-center rounded-full bg-wl-danger px-1 text-[11px] leading-5 font-medium text-wl-on-inverse ring-2 ring-wl-chrome"
         >
-          {unread > 9 ? "9+" : unread}
+          {/* Same digits as the accessible name (Bangla digits in bn). */}
+          {unread > 99 ? `${format.number(99)}+` : format.number(unread)}
         </span>
       ) : null}
     </Link>

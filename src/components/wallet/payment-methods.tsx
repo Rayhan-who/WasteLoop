@@ -22,7 +22,7 @@ export function SslcommerzMark({ className }: { className?: string }) {
   return (
     <span className={cn("inline-flex h-9 items-center rounded-xl border border-[#D7E3F4] bg-[#FFFFFF] px-3 font-display text-sm font-extrabold tracking-wide", className)}>
       <span className="text-[#0B4DA2]">SSL</span>
-      <span className="text-[#F28C28]">COMMERZ</span>
+      <span className="text-[#B35A00]">COMMERZ</span>
     </span>
   );
 }

@@ -23,7 +23,7 @@ export function EcoQuiz({ dayIndex }: { dayIndex: number }) {
   const correct = answer === q.correct;
 
   return (
-    <section aria-labelledby="quiz-title" className="rounded-2xl border border-wl-border bg-wl-surface p-5 md:p-6">
+    <section aria-labelledby="quiz-title" className="wl-card rounded-3xl border border-wl-border bg-wl-surface p-5 md:p-6">
       <p id="quiz-title" className="text-xs tracking-wide text-wl-ink-muted uppercase">
         {t("eyebrow")}
       </p>

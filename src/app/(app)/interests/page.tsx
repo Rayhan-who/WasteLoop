@@ -77,7 +77,7 @@ export default async function InterestsPage() {
                 radius: [2, 5, 10, 25, 50].includes(radius) ? radius : undefined,
               });
               return (
-                <li key={i.id} className={cn("space-y-3 rounded-2xl border border-wl-border bg-wl-surface p-4", !i.is_active && "opacity-70")}>
+                <li key={i.id} className={cn("space-y-3 wl-card rounded-3xl border border-wl-border bg-wl-surface p-4", !i.is_active && "opacity-70")}>
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
                       <h2 className="font-medium">{i.label || t("untitled")}</h2>

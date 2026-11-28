@@ -46,7 +46,7 @@ export default async function AdminUsersPage({ searchParams }: PageProps<"/admin
         </button>
       </form>
 
-      <ul className="divide-y divide-wl-border overflow-hidden rounded-2xl border border-wl-border bg-wl-surface">
+      <ul className="divide-y divide-wl-border overflow-hidden wl-card rounded-3xl border border-wl-border bg-wl-surface">
         {(users ?? []).map((u) => (
           <li key={u.id} className="flex flex-wrap items-center gap-3 p-3">
             <div className="min-w-0 flex-1">
@@ -80,7 +80,7 @@ export default async function AdminUsersPage({ searchParams }: PageProps<"/admin
         ) : (
           <ul className="space-y-2">
             {(removals ?? []).map((r) => (
-              <li key={r.id} className="flex flex-wrap items-center gap-3 rounded-2xl border border-wl-border bg-wl-surface p-3">
+              <li key={r.id} className="flex flex-wrap items-center gap-3 wl-card rounded-3xl border border-wl-border bg-wl-surface p-3">
                 <div className="min-w-0 flex-1 text-sm">
                   <p className="font-medium">{r.email_snapshot ?? r.user_id}</p>
                   {r.reason ? <p className="text-wl-ink-soft">{r.reason}</p> : null}

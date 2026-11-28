@@ -51,7 +51,7 @@ export default async function AdminListingsPage({ searchParams }: PageProps<"/ad
           {t("apply")}
         </button>
       </form>
-      <ul className="divide-y divide-wl-border overflow-hidden rounded-2xl border border-wl-border bg-wl-surface">
+      <ul className="divide-y divide-wl-border overflow-hidden wl-card rounded-3xl border border-wl-border bg-wl-surface">
         {(data ?? []).map((l) => {
           const provider = Array.isArray(l.provider) ? l.provider[0] : l.provider;
           return (

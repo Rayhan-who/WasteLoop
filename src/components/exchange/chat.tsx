@@ -80,7 +80,7 @@ export function Chat({
   };
 
   return (
-    <section aria-labelledby="chat-heading" className="flex flex-col rounded-2xl border border-wl-border bg-wl-surface">
+    <section aria-labelledby="chat-heading" className="flex flex-col wl-card rounded-3xl border border-wl-border bg-wl-surface">
       <h2 id="chat-heading" className="flex items-center gap-2 border-b border-wl-border px-5 py-4 text-lg font-medium">
         <MessageSquare aria-hidden className="size-5" />
         {t("title", { name: otherName })}
@@ -91,12 +91,12 @@ export function Chat({
           const mine = m.sender_id === userId;
           return (
             <div key={m.id} className={cn("flex", mine ? "justify-end" : "justify-start")}>
-              <div className={cn("max-w-[80%] rounded-2xl px-3 py-2", mine ? "bg-wl-inverse text-wl-on-inverse" : "bg-wl-chrome-soft text-wl-ink")}>
+              <div className={cn("max-w-[80%] rounded-2xl px-3 py-2", mine ? "rounded-br-md bg-wl-lime text-wl-on-lime" : "rounded-bl-md bg-wl-chrome-soft text-wl-ink")}>
                 <p className="text-sm whitespace-pre-line">
                   <span className="sr-only">{mine ? t("you") : otherName}: </span>
                   {m.body}
                 </p>
-                <p className={cn("mt-0.5 text-[11px]", mine ? "text-wl-on-inverse-dim" : "text-wl-ink-muted")}>
+                <p className={cn("mt-0.5 text-[11px]", mine ? "text-wl-on-lime/75" : "text-wl-ink-muted")}>
                   {format.dateTime(new Date(m.created_at), { timeStyle: "short", dateStyle: "short" })}
                 </p>
               </div>

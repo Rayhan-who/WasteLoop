@@ -58,7 +58,7 @@ export default async function ProfilePage({ params }: { params: Promise<Params> 
     <>
       <PageBanner eyebrow={person.org_name ? (person.display_name ?? undefined) : undefined} title={name} subtitle={person.general_location ?? undefined} />
       <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 md:px-8">
-        <section className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-wl-border bg-wl-surface p-5">
+        <section className="flex flex-wrap items-start justify-between gap-4 wl-card rounded-3xl border border-wl-border bg-wl-surface p-5">
           <div className="space-y-3">
             <div className="flex flex-wrap gap-2">
               {person.is_verified ? (
@@ -131,7 +131,7 @@ export default async function ProfilePage({ params }: { params: Promise<Params> 
           ) : (
             <ul className="space-y-3">
               {(reviews ?? []).map((r) => (
-                <li key={r.id} className="space-y-1 rounded-2xl border border-wl-border bg-wl-surface p-4">
+                <li key={r.id} className="space-y-1 wl-card rounded-3xl border border-wl-border bg-wl-surface p-4">
                   <p className="flex items-center gap-2">
                     <span className="flex" role="img" aria-label={t("stars", { count: r.rating })}>
                       {[1, 2, 3, 4, 5].map((n) => (

@@ -40,7 +40,7 @@ export default async function ReceiptPage({ params }: { params: Promise<Params> 
         <PrintButton label={t("print")} />
       </div>
 
-      <article className="space-y-6 rounded-2xl border border-wl-border bg-wl-surface p-6 sm:p-10 print:border-0">
+      <article className="space-y-6 wl-card rounded-3xl border border-wl-border bg-wl-surface p-6 sm:p-10 print:border-0">
         <header className="flex items-start justify-between gap-4 border-b border-wl-border pb-5">
           <div className="flex items-center gap-2">
             <LogoMark className="size-9" />

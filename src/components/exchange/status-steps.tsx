@@ -14,7 +14,7 @@ export function StatusSteps({ reached, stopped }: { reached: 0 | 1 | 2 | 3 | 4; 
           const done = i < reached;
           return (
             <li key={s} aria-current={i === reached - 1 ? "step" : undefined} className="space-y-1.5">
-              <span className={cn("block h-1.5 rounded-full", done ? (stopped ? "bg-wl-grey-300" : "bg-wl-inverse") : "bg-wl-grey-200")} />
+              <span className={cn("block h-1.5 rounded-full", done ? (stopped ? "bg-wl-grey-300" : "bg-wl-lime-mark") : "bg-wl-grey-200")} />
               <span className={cn("flex items-center gap-1 text-xs sm:text-sm", done ? "text-wl-ink" : "text-wl-ink-muted")}>
                 {done ? <Check aria-hidden className="size-3.5" /> : null}
                 {t(s)}

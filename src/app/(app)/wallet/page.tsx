@@ -43,7 +43,7 @@ export default async function WalletPage() {
       <div className="mx-auto grid max-w-6xl gap-6 px-4 py-6 md:px-8 lg:grid-cols-[22rem_minmax(0,1fr)]">
         <div className="space-y-4 lg:self-start">
           <WalletCard balance={balance} showLink={false} />
-          <p className="flex items-start gap-2 rounded-2xl border border-wl-border bg-wl-surface p-4 text-sm text-wl-ink-soft">
+          <p className="flex items-start gap-2 wl-card rounded-3xl border border-wl-border bg-wl-surface p-4 text-sm text-wl-ink-soft">
             <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
             {t("demoNote")}
           </p>

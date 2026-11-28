@@ -127,7 +127,7 @@ export default async function MyListingsPage({ searchParams }: PageProps<"/my-li
               const status = l.status as ListingStatus;
               const requestCount = l.requests?.[0]?.count ?? 0;
               return (
-                <li key={l.id} className="flex flex-col gap-4 rounded-2xl border border-wl-border bg-wl-surface p-4 sm:flex-row">
+                <li key={l.id} className="flex flex-col gap-4 wl-card rounded-3xl border border-wl-border bg-wl-surface p-4 sm:flex-row">
                   <Link href={`/listings/${l.id}`} className="shrink-0">
                     <ListingImage
                       type={l.waste_type as WasteType}

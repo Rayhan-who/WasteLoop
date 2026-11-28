@@ -86,7 +86,7 @@ export default async function RequestsPage({ searchParams }: PageProps<"/request
                 <li key={r.request_id}>
                   <Link
                     href={`/requests/${r.request_id}`}
-                    className="flex gap-4 rounded-2xl border border-wl-border bg-wl-surface p-3 transition-shadow hover:shadow-[0_12px_32px_-16px_rgb(0_0_0/0.35)]"
+                    className="flex gap-4 wl-card rounded-3xl border border-wl-border bg-wl-surface p-3 transition-shadow hover:shadow-[0_12px_32px_-16px_rgb(0_0_0/0.35)]"
                   >
                     <ListingImage type={r.waste_type as WasteType} photoUrl={covers[i]} alt={r.listing_title ?? ""} sizes="96px" className="size-20 shrink-0 rounded-xl sm:size-24" />
                     <div className="min-w-0 flex-1 space-y-1">
