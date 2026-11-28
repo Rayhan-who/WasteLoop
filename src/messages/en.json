@@ -1049,6 +1049,100 @@
       "litre": "0.92 kg per litre of cooking oil, otherwise 1 kg",
       "item": "0.4 kg edible food, 0.05 kg plastic, otherwise 0.5 kg",
       "bag": "2 kg plastic, otherwise 5 kg"
+    },
+    "org": {
+      "title": "{name} dashboard",
+      "verified": "Verified",
+      "exchanges": "Exchanges completed",
+      "partners": "Partners worked with",
+      "co2": "CO₂ avoided (est.)",
+      "co2Value": "{kg} kg CO₂e",
+      "electricity": "Electricity potential",
+      "kwh": "{kwh} kWh",
+      "electricityHint": "If the organic waste you handled were digested into biogas and the cooking oil made into biodiesel, both run through a generator.",
+      "gas": "Cooking-gas potential",
+      "cylinders": "{count, plural, one {≈ # LPG cylinder} other {≈ {formatted} LPG cylinders}}",
+      "gasHint": "Or use the ≈{m3} m³ of biogas for cooking instead of electricity (12 kg cylinders replaced).",
+      "unlock": "Representing a company or organisation? Add its name to your profile to unlock the organisation dashboard and resource calculator.",
+      "unlockCta": "Add organisation name"
+    },
+    "calc": {
+      "title": "Resource calculator",
+      "subtitle": "See how much electricity, gas, compost or other products a quantity of waste could become.",
+      "stream": "Type of waste",
+      "amount": "Amount",
+      "unit": "Unit",
+      "invalid": "Enter an amount greater than zero.",
+      "useMine": "Use my totals:",
+      "mineChip": "{stream} · {kg} kg",
+      "asKg": "≈ {kg} kg",
+      "bestUse": "Best use",
+      "or": "or",
+      "co2": "Diverting this keeps ≈ {kg} kg CO₂e out of the air.",
+      "disclaimer": "Estimates from typical published values. Real yields depend on moisture, contamination and the plant. Each option is an alternative use of the same waste, so don't add them together."
+    },
+    "resources": {
+      "meals": {
+        "label": "Meals for people",
+        "unit": "meals"
+      },
+      "biogas": {
+        "label": "Biogas",
+        "unit": "m³"
+      },
+      "electricity": {
+        "label": "Electricity",
+        "unit": "kWh"
+      },
+      "lpgCylinders": {
+        "label": "Cooking gas (LPG cylinders replaced)",
+        "unit": "cylinders"
+      },
+      "compost": {
+        "label": "Compost / organic fertiliser",
+        "unit": "kg"
+      },
+      "recycledPlastic": {
+        "label": "Recycled plastic flakes",
+        "unit": "kg"
+      },
+      "biodiesel": {
+        "label": "Biodiesel",
+        "unit": "litres"
+      }
+    },
+    "pathways": {
+      "feedPeople": {
+        "title": "Feed people",
+        "hint": "Safe surplus food goes to charities and families first."
+      },
+      "digestion": {
+        "title": "Biogas plant",
+        "hint": "Anaerobic digestion makes biogas for electricity or cooking; the leftover slurry is fertiliser."
+      },
+      "composting": {
+        "title": "Composting",
+        "hint": "Turns organic waste into compost for farms and gardens."
+      },
+      "recycling": {
+        "title": "Plastic recycling",
+        "hint": "Sorted, washed and shredded into flakes for new products."
+      },
+      "biodiesel": {
+        "title": "Biodiesel",
+        "hint": "Used cooking oil is refined into fuel for generators and vehicles."
+      }
+    },
+    "assumptions": {
+      "title": "How the energy and resource estimates work",
+      "body": "We use typical values from published studies. They are for planning, not exact measurement.",
+      "biogas": "Biogas: {food} m³ per kg of food waste, {organic} m³ per kg of other organic waste.",
+      "electricity": "Electricity: biogas holds about {kwh} kWh per m³, and a generator turns about {pct}% of that into electricity.",
+      "gas": "Cooking gas: 1 m³ of biogas replaces about {lpg} kg of LPG; a household cylinder holds {cylinder} kg.",
+      "compost": "Compost: {food} kg per kg of food waste, {organic} kg per kg of other organic waste (most of the weight is water).",
+      "plastic": "Plastic: {kg} kg of clean recycled flakes per kg collected, after sorting and washing.",
+      "biodiesel": "Biodiesel: {litres} litre per kg of used cooking oil; {kwh} kWh of electricity per litre in a generator.",
+      "co2": "CO₂ avoided per kg: {food} kg for food and organic waste (landfill methane), {plastic} kg for plastic (new plastic not made), {oil} kg for cooking oil (diesel not burned)."
     }
   },
   "admin": {
