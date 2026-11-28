@@ -264,8 +264,12 @@ describe("impact conversion", () => {
       public.quantity_to_kg(10, 'litre', 'energy_feedstock') as b,
       public.quantity_to_kg(10, 'item', 'edible_food') as c,
       public.quantity_to_kg(10, 'bag', 'plastic_recyclable') as d,
-      public.quantity_to_kg(10, 'bag', 'organic_compostable') as e`);
-    assert.deepEqual(rows[0], { a: "10.00", b: "9.20", c: "4.00", d: "20.00", e: "50.00" });
+      public.quantity_to_kg(10, 'bag', 'organic_compostable') as e,
+      public.quantity_to_kg(10, 'item', 'paper_cardboard') as f,
+      public.quantity_to_kg(10, 'bag', 'paper_cardboard') as g,
+      public.quantity_to_kg(10, 'item', 'glass_metal') as h,
+      public.quantity_to_kg(10, 'bag', 'glass_metal') as i`);
+    assert.deepEqual(rows[0], { a: "10.00", b: "9.20", c: "4.00", d: "20.00", e: "50.00", f: "2.00", g: "30.00", h: "2.50", i: "50.00" });
   });
 });
 

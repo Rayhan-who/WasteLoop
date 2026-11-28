@@ -25,9 +25,13 @@ export const RESOURCE_FACTORS = {
   /** A standard Bangladeshi household LPG cylinder. */
   lpgCylinderKg: 12,
   /** Finished compost per kg of input (most of the weight is water lost during composting). */
-  compostKgPerKg: { edible_food: 0.3, organic_compostable: 0.4 } as Partial<Record<WasteType, number>>,
+  compostKgPerKg: { edible_food: 0.3, organic_compostable: 0.4, paper_cardboard: 0.3 } as Partial<Record<WasteType, number>>,
   /** Clean recycled plastic (flakes / pellets) per kg collected, after sorting and washing losses. */
   recycledPlasticKgPerKg: 0.85,
+  /** Recycled paper pulp per kg of paper and cardboard collected (fibre losses, contamination). */
+  recycledPaperKgPerKg: 0.8,
+  /** Glass cullet / metal scrap ready for the furnace per kg collected. */
+  recycledGlassMetalKgPerKg: 0.9,
   /** Litres of biodiesel per kg of used cooking oil. */
   biodieselLitresPerKg: 1.0,
   /** Electricity from a litre of biodiesel in a diesel generator (≈9.2 kWh/L × ≈33%). */
@@ -37,13 +41,20 @@ export const RESOURCE_FACTORS = {
    * organics, virgin plastic not produced, fossil diesel not burned.
    * Deliberately conservative.
    */
-  co2eKgPerKg: { edible_food: 0.5, organic_compostable: 0.5, plastic_recyclable: 1.5, energy_feedstock: 2.1 } as Record<WasteType, number>,
+  co2eKgPerKg: {
+    edible_food: 0.5,
+    organic_compostable: 0.5,
+    plastic_recyclable: 1.5,
+    energy_feedstock: 2.1,
+    paper_cardboard: 0.9,
+    glass_metal: 0.6,
+  } as Record<WasteType, number>,
 } as const;
 
-export const RESOURCES = ["meals", "biogas", "electricity", "lpgCylinders", "compost", "recycledPlastic", "biodiesel"] as const;
+export const RESOURCES = ["meals", "biogas", "electricity", "lpgCylinders", "compost", "recycledPlastic", "recycledPaper", "recycledGlassMetal", "biodiesel"] as const;
 export type Resource = (typeof RESOURCES)[number];
 
-export const PATHWAYS = ["feedPeople", "digestion", "composting", "recycling", "biodiesel"] as const;
+export const PATHWAYS = ["feedPeople", "digestion", "composting", "recycling", "paperRecycling", "glassMetalRecycling", "biodiesel"] as const;
 export type Pathway = (typeof PATHWAYS)[number];
 
 export type ResourceAmount = { resource: Resource; amount: number };
@@ -55,6 +66,8 @@ export const PATHWAYS_FOR: Record<WasteType, Pathway[]> = {
   organic_compostable: ["digestion", "composting"],
   plastic_recyclable: ["recycling"],
   energy_feedstock: ["biodiesel"],
+  paper_cardboard: ["paperRecycling", "composting"],
+  glass_metal: ["glassMetalRecycling"],
 };
 
 const F = RESOURCE_FACTORS;
@@ -81,6 +94,10 @@ function pathwayOutputs(pathway: Pathway, type: WasteType, kg: number): Resource
       return [{ resource: "compost", amount: round(kg * (F.compostKgPerKg[type] ?? 0)) }];
     case "recycling":
       return [{ resource: "recycledPlastic", amount: round(kg * F.recycledPlasticKgPerKg) }];
+    case "paperRecycling":
+      return [{ resource: "recycledPaper", amount: round(kg * F.recycledPaperKgPerKg) }];
+    case "glassMetalRecycling":
+      return [{ resource: "recycledGlassMetal", amount: round(kg * F.recycledGlassMetalKgPerKg) }];
     case "biodiesel": {
       const litres = kg * F.biodieselLitresPerKg;
       return [

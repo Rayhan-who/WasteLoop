@@ -6,6 +6,7 @@ import { getTranslations } from "next-intl/server";
 import { PageBanner } from "@/components/app-shell/page-banner";
 import { ListingWizard } from "@/components/listings/listing-wizard";
 import { Button } from "@/components/ui/button";
+import { categorySuggestionsEnabled } from "@/lib/ml";
 import { getCurrentProfile } from "@/lib/profile";
 import { LOGIN_PATH } from "@/lib/routes";
 
@@ -23,7 +24,7 @@ export default async function NewListingPage() {
       <PageBanner eyebrow={t("newEyebrow")} title={t("newTitle")} subtitle={t("newSubtitle")} />
       <div className="px-4 py-6 md:px-8">
         {profile.roles.includes("provider") ? (
-          <ListingWizard userId={profile.id} mode={{ kind: "create" }} />
+          <ListingWizard userId={profile.id} mode={{ kind: "create" }} aiSuggestions={categorySuggestionsEnabled()} />
         ) : (
           <div className="mx-auto flex max-w-lg flex-col items-center gap-4 rounded-3xl border border-wl-border bg-wl-surface p-8 text-center">
             <Store aria-hidden className="size-10 text-wl-ink-soft" />

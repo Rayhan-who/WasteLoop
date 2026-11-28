@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { Calculator, Cloud, Flame, Recycle, Sprout, Utensils, Zap, Fuel, type LucideIcon } from "lucide-react";
+import { Calculator, Cloud, Flame, Fuel, GlassWater, Newspaper, Recycle, Sprout, Utensils, Zap, type LucideIcon } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { QUANTITY_UNITS, WASTE_TYPES, type QuantityUnit, type WasteType } from "@/lib/domain";
 import { toKg } from "@/lib/impact/conversion";
@@ -15,6 +15,8 @@ const ICONS: Record<Resource, LucideIcon> = {
   lpgCylinders: Flame,
   compost: Sprout,
   recycledPlastic: Recycle,
+  recycledPaper: Newspaper,
+  recycledGlassMetal: GlassWater,
   biodiesel: Fuel,
 };
 

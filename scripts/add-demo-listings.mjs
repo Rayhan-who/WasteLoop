@@ -116,6 +116,20 @@ const LISTINGS = {
       at: [23.7665, 90.3592], area: "Mohammadpur", address: "Annadan Foundation kitchen, Block C, Mohammadpur, Dhaka 1207 — back door",
     },
   ],
+  "mirpurhotel@wasteloop.test": [
+    {
+      title: "Flattened cardboard boxes from deliveries",
+      description: "About 40 kg of dry, flattened boxes from this week's supplies. Tied in bundles, kept indoors.",
+      waste_type: "paper_cardboard", quantity_value: 40, quantity_unit: "kg", offer_type: "free", price_amount: null, days: 4,
+      at: [23.80694, 90.36863], area: "Mirpur 10", address: "Mirpur Hotel & Banquet, Plot 7, Road 2, Section 10, Mirpur, Dhaka 1216 — loading bay",
+    },
+    {
+      title: "Empty glass soft-drink bottles",
+      description: "120 empty glass bottles from banquet events, rinsed and packed in crates.",
+      waste_type: "glass_metal", quantity_value: 120, quantity_unit: "item", offer_type: "free", price_amount: null, days: 5,
+      at: [23.80694, 90.36863], area: "Mirpur 10", address: "Mirpur Hotel & Banquet, Plot 7, Road 2, Section 10, Mirpur, Dhaka 1216 — loading bay",
+    },
+  ],
 };
 
 let created = 0;

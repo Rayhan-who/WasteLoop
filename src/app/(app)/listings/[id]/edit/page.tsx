@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { toLocalInputValue } from "@/lib/datetime";
 import type { ListingOfferType, ListingStatus, QuantityUnit, WasteType } from "@/lib/domain";
 import { canEditListing } from "@/lib/exchange/transitions";
+import { categorySuggestionsEnabled } from "@/lib/ml";
 import { getCurrentProfile } from "@/lib/profile";
 import { LOGIN_PATH } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
@@ -44,6 +45,7 @@ export default async function EditListingPage({ params }: { params: Promise<Para
         {canEditListing(status) ? (
           <ListingWizard
             userId={profile.id}
+            aiSuggestions={categorySuggestionsEnabled()}
             mode={{ kind: "edit", listingId: id, status: status as "draft" | "available" | "paused" | "expired" }}
             initial={{
               wasteType: listing.waste_type as WasteType,

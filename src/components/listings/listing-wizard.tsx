@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check, ChevronLeft, ChevronRight, Lock, ShieldAlert, Sparkles } from "lucide-react";
+import { PhotoSuggestion, type PhotoCheck } from "@/components/listings/photo-suggestion";
+import type { VisionVerdict } from "@/lib/ml/vision-prompt";
 import { useFormatter, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { FormError } from "@/components/forms/form-alert";
@@ -25,7 +27,7 @@ import {
 import type { FormErrorCode } from "@/lib/actions/result";
 import { localInputToIso, presetWindow, toLocalInputValue, type WindowPreset } from "@/lib/datetime";
 import { WASTE_STREAM_STYLES } from "@/lib/design/streams";
-import { LISTING_OFFER_TYPES, QUANTITY_UNITS, WASTE_TYPES, type WasteType } from "@/lib/domain";
+import { LISTING_OFFER_TYPES, QUANTITY_UNITS, WASTE_TYPES } from "@/lib/domain";
 import type { LatLng } from "@/lib/geo/bounds";
 import { LISTING_STEP_FIELDS, listingSchema, type ListingData, type ListingInput } from "@/lib/validation/listing";
 import { cn } from "@/lib/utils";
@@ -52,7 +54,18 @@ const PRESETS: WindowPreset[] = ["tonight", "24h", "3d", "7d"];
  * offered. One form across all steps; each step validates only its own
  * fields before moving on. Designed to be finished in under a minute.
  */
-export function ListingWizard({ userId, mode, initial }: { userId: string; mode: WizardMode; initial?: Partial<ListingInput> }) {
+export function ListingWizard({
+  userId,
+  mode,
+  initial,
+  aiSuggestions = false,
+}: {
+  userId: string;
+  mode: WizardMode;
+  initial?: Partial<ListingInput>;
+  /** FR-3.6: suggest a category from the first photo (Claude vision is configured). */
+  aiSuggestions?: boolean;
+}) {
   const t = useTranslations("listingForm");
   const tStreams = useTranslations("streams");
   const tOffer = useTranslations("offerTypes");
@@ -62,7 +75,8 @@ export function ListingWizard({ userId, mode, initial }: { userId: string; mode:
   const [step, setStep] = useState(0);
   const [formError, setFormError] = useState<FormErrorCode | null>(null);
   const [pending, startTransition] = useTransition();
-  const [categoryHint, setCategoryHint] = useState<Suggestion<WasteType>>(null);
+  const [categoryHint, setCategoryHint] = useState<Suggestion<VisionVerdict>>(null);
+  const [photoCheck, setPhotoCheck] = useState<PhotoCheck>("idle");
   const [priceHint, setPriceHint] = useState<PriceHint>(null);
   // Auto-fill the public area label from the map only for new listings, and only until the provider types their own.
   const autoAreaAllowed = !initial?.pickupAreaLabel;
@@ -194,19 +208,47 @@ export function ListingWizard({ userId, mode, initial }: { userId: string; mode:
           <div className="space-y-6">
             <Controller
               control={form.control}
+              name="photoPaths"
+              render={({ field }) => (
+                <PhotoUploader
+                  userId={userId}
+                  value={field.value ?? []}
+                  onChange={field.onChange}
+                  error={errors.photoPaths?.message}
+                  onFirstUpload={(path) => {
+                    // FR-3.6 photo → category (Claude vision), FR-3.7 quantity (deferred).
+                    // The category is only offered; the provider applies it with "Use this".
+                    if (!aiSuggestions) return;
+                    setPhotoCheck("checking");
+                    getListingSuggestionsAction(path, form.getValues("wasteType") ?? null)
+                      .then((s) => {
+                        setCategoryHint(s.category);
+                        if (s.quantity && !form.getValues("quantityValue")) {
+                          form.setValue("quantityValue", s.quantity.value.value, { shouldValidate: true });
+                          form.setValue("quantityUnit", s.quantity.value.unit);
+                        }
+                      })
+                      .catch(() => setCategoryHint(null))
+                      .finally(() => setPhotoCheck("done"));
+                  }}
+                />
+              )}
+            />
+
+            <PhotoSuggestion
+              check={photoCheck}
+              suggestion={categoryHint}
+              selected={wasteType}
+              onUse={(type) => form.setValue("wasteType", type, { shouldValidate: true, shouldDirty: true })}
+            />
+
+            <Controller
+              control={form.control}
               name="wasteType"
               render={({ field }) => (
                 <fieldset className="space-y-2">
                   <legend className="text-sm font-medium">{t("category")}</legend>
-                  {categoryHint ? (
-                    <p className="flex items-start gap-2 rounded-xl bg-wl-chrome-soft p-3 text-sm">
-                      <Sparkles aria-hidden className="mt-0.5 size-4 shrink-0" />
-                      <span>
-                        {t("aiSuggestion", { category: tStreams(categoryHint.value) })} <span className="text-wl-ink-soft">{categoryHint.explanation}</span>
-                      </span>
-                    </p>
-                  ) : null}
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                     {WASTE_TYPES.map((type) => {
                       const style = WASTE_STREAM_STYLES[type];
                       const Icon = style.icon;
@@ -231,6 +273,12 @@ export function ListingWizard({ userId, mode, initial }: { userId: string; mode:
                           />
                           <Icon aria-hidden className={cn("size-7", style.iconColor)} />
                           {tStreams(type)}
+                          {categoryHint?.value === type ? (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-wl-surface px-2 py-0.5 text-xs font-normal text-wl-ink-soft">
+                              <Sparkles aria-hidden className="size-3" />
+                              {t("photoAi.badge")}
+                            </span>
+                          ) : null}
                         </label>
                       );
                     })}
@@ -242,29 +290,6 @@ export function ListingWizard({ userId, mode, initial }: { userId: string; mode:
               )}
             />
 
-            <Controller
-              control={form.control}
-              name="photoPaths"
-              render={({ field }) => (
-                <PhotoUploader
-                  userId={userId}
-                  value={field.value ?? []}
-                  onChange={field.onChange}
-                  error={errors.photoPaths?.message}
-                  onFirstUpload={(path) => {
-                    // FR-3.6 / FR-3.7 advisory suggestions (deferred ML; null today).
-                    getListingSuggestionsAction(path, form.getValues("wasteType") ?? null).then((s) => {
-                      setCategoryHint(s.category);
-                      if (s.category && !form.getValues("wasteType")) form.setValue("wasteType", s.category.value, { shouldValidate: true });
-                      if (s.quantity && !form.getValues("quantityValue")) {
-                        form.setValue("quantityValue", s.quantity.value.value, { shouldValidate: true });
-                        form.setValue("quantityUnit", s.quantity.value.unit);
-                      }
-                    });
-                  }}
-                />
-              )}
-            />
 
             <TextField label={t("title")} hint={t("titleHint")} maxLength={120} error={errors.title?.message} {...form.register("title")} />
 

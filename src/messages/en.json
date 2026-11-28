@@ -40,8 +40,10 @@
   "streams": {
     "edible_food": "Edible food",
     "organic_compostable": "Organic & compostable",
-    "plastic_recyclable": "Plastic & recyclable",
-    "energy_feedstock": "Energy feedstock"
+    "plastic_recyclable": "Plastic",
+    "energy_feedstock": "Energy feedstock",
+    "paper_cardboard": "Paper & cardboard",
+    "glass_metal": "Glass & metal"
   },
   "listingStatus": {
     "draft": "Draft",
@@ -550,7 +552,6 @@
       "how": "How is it offered?"
     },
     "category": "Category",
-    "aiSuggestion": "Suggested category: {category}. You can change it.",
     "errors": {
       "category": "Choose a category.",
       "location": "Set the pickup point: search, use your location, or tap the map.",
@@ -631,7 +632,23 @@
     "saveChanges": "Save changes",
     "toastPublished": "Your listing is live.",
     "toastDraft": "Saved as a draft.",
-    "toastSaved": "Changes saved."
+    "toastSaved": "Changes saved.",
+    "photoAi": {
+      "checking": "Looking at your photo…",
+      "failed": "We couldn't check this photo. Please choose the category yourself.",
+      "sees": "In your photo: {items}",
+      "suggested": "Suggested category:",
+      "sure": "confident",
+      "fairlySure": "fairly confident",
+      "use": "Use this",
+      "applied": "Category set",
+      "youDecide": "You can always choose a different one.",
+      "badge": "Suggested",
+      "notSupportedTitle": "WasteLoop doesn't handle this yet",
+      "notSupportedBody": "It looks like {items}. If that's wrong, choose the category yourself.",
+      "unclearTitle": "We couldn't tell from this photo",
+      "unclearBody": "Try a clearer, closer photo in good light, or choose the category yourself."
+    }
   },
   "myListings": {
     "title": "My listings",
@@ -1047,8 +1064,8 @@
     "rules": {
       "kg": "As entered",
       "litre": "0.92 kg per litre of cooking oil, otherwise 1 kg",
-      "item": "0.4 kg edible food, 0.05 kg plastic, otherwise 0.5 kg",
-      "bag": "2 kg plastic, otherwise 5 kg"
+      "item": "0.4 kg food, 0.05 kg plastic, 0.2 kg paper, 0.25 kg glass or metal, otherwise 0.5 kg",
+      "bag": "2 kg plastic, 3 kg paper, otherwise 5 kg"
     },
     "org": {
       "title": "{name} dashboard",
@@ -1109,6 +1126,14 @@
       "biodiesel": {
         "label": "Biodiesel",
         "unit": "litres"
+      },
+      "recycledPaper": {
+        "label": "Recycled paper pulp",
+        "unit": "kg"
+      },
+      "recycledGlassMetal": {
+        "label": "Glass cullet / metal scrap",
+        "unit": "kg"
       }
     },
     "pathways": {
@@ -1131,6 +1156,14 @@
       "biodiesel": {
         "title": "Biodiesel",
         "hint": "Used cooking oil is refined into fuel for generators and vehicles."
+      },
+      "paperRecycling": {
+        "title": "Paper recycling",
+        "hint": "Pulped and made into new paper, boxes and egg trays."
+      },
+      "glassMetalRecycling": {
+        "title": "Glass & metal recycling",
+        "hint": "Sorted and melted down for new bottles, cans and steel."
       }
     },
     "assumptions": {
@@ -1142,7 +1175,9 @@
       "compost": "Compost: {food} kg per kg of food waste, {organic} kg per kg of other organic waste (most of the weight is water).",
       "plastic": "Plastic: {kg} kg of clean recycled flakes per kg collected, after sorting and washing.",
       "biodiesel": "Biodiesel: {litres} litre per kg of used cooking oil; {kwh} kWh of electricity per litre in a generator.",
-      "co2": "CO₂ avoided per kg: {food} kg for food and organic waste (landfill methane), {plastic} kg for plastic (new plastic not made), {oil} kg for cooking oil (diesel not burned)."
+      "co2": "CO₂ avoided per kg: {food} kg for food and organic waste (landfill methane), {plastic} kg for plastic (new plastic not made), {oil} kg for cooking oil (diesel not burned).",
+      "recycling": "Paper: {paper} kg of pulp per kg collected. Glass and metal: {glass} kg ready for the furnace per kg collected.",
+      "co2Extra": "CO₂ avoided for paper: {paper} kg per kg; glass and metal: {glass} kg per kg."
     }
   },
   "admin": {

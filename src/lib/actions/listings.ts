@@ -8,6 +8,7 @@ import { toEwkt } from "@/lib/geo/bounds";
 import { geocode, reverseGeocode, type GeocodeResult } from "@/lib/geo/geocode";
 import { estimateQuantity, screenContent, suggestCategory, suggestPrice } from "@/lib/ml";
 import type { MLPrediction } from "@/lib/ml/types";
+import type { VisionVerdict } from "@/lib/ml/vision-prompt";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import { fieldErrors } from "@/lib/validation/common";
 import { listingSchema, type ListingData, type ListingInput } from "@/lib/validation/listing";
@@ -235,16 +236,20 @@ export async function deleteListingAction(id: string): Promise<ActionResult> {
 
 export type Suggestion<T> = Pick<MLPrediction<T>, "value" | "confidence" | "explanation"> | null;
 
-/** FR-3.6 / FR-3.7 (deferred ML): advisory category and quantity from the first photo. Null today. */
+/**
+ * FR-3.6 (Claude vision) / FR-3.7 (deferred): advisory category and quantity
+ * from the first photo. Only for the signed-in user's own uploads.
+ */
 export async function getListingSuggestionsAction(
   photoPath: string,
   wasteType: WasteType | null,
-): Promise<{ category: Suggestion<WasteType>; quantity: Suggestion<{ value: number; unit: QuantityUnit }> }> {
+): Promise<{ category: Suggestion<VisionVerdict>; quantity: Suggestion<{ value: number; unit: QuantityUnit }> }> {
   const user = await getCurrentUser();
   if (!user || !photoPath.startsWith(`${user.id}/`)) return { category: null, quantity: null };
   const supabase = await createClient();
   const url = supabase.storage.from(PHOTO_BUCKET).getPublicUrl(photoPath).data.publicUrl;
-  const [category, quantity] = await Promise.all([suggestCategory(url), estimateQuantity(url, wasteType)]);
+  const locale = (await getLocale()) === "en" ? "en" : "bn";
+  const [category, quantity] = await Promise.all([suggestCategory(url, locale), estimateQuantity(url, wasteType)]);
   const pick = <T,>(p: MLPrediction<T> | null): Suggestion<T> =>
     p ? { value: p.value, confidence: p.confidence, explanation: p.explanation } : null;
   return { category: pick(category), quantity: pick(quantity) };

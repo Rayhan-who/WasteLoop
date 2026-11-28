@@ -12,7 +12,7 @@ export type UserRole = (typeof USER_ROLES)[number];
 export const SELF_SERVICE_ROLES = ["provider", "farmer", "energy_plant", "recycler", "charity"] as const;
 export const TAKER_ROLES = ["farmer", "energy_plant", "recycler", "charity"] as const;
 
-export const WASTE_TYPES = ["edible_food", "organic_compostable", "plastic_recyclable", "energy_feedstock"] as const;
+export const WASTE_TYPES = ["edible_food", "organic_compostable", "plastic_recyclable", "energy_feedstock", "paper_cardboard", "glass_metal"] as const;
 export type WasteType = (typeof WASTE_TYPES)[number];
 
 export const LISTING_OFFER_TYPES = ["free", "donation", "for_sale"] as const;

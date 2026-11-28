@@ -259,7 +259,9 @@ export default async function ImpactPage() {
               <li>{t("assumptions.compost", { food: F.compostKgPerKg.edible_food ?? 0, organic: F.compostKgPerKg.organic_compostable ?? 0 })}</li>
               <li>{t("assumptions.plastic", { kg: F.recycledPlasticKgPerKg })}</li>
               <li>{t("assumptions.biodiesel", { litres: F.biodieselLitresPerKg, kwh: F.biodieselKwhPerLitre })}</li>
+              <li>{t("assumptions.recycling", { paper: F.recycledPaperKgPerKg, glass: F.recycledGlassMetalKgPerKg })}</li>
               <li>{t("assumptions.co2", { food: F.co2eKgPerKg.edible_food, plastic: F.co2eKgPerKg.plastic_recyclable, oil: F.co2eKgPerKg.energy_feedstock })}</li>
+              <li>{t("assumptions.co2Extra", { paper: F.co2eKgPerKg.paper_cardboard, glass: F.co2eKgPerKg.glass_metal })}</li>
             </ul>
           </details>
         ) : null}

@@ -1379,7 +1379,7 @@ export type Database = {
       request_status: "pending" | "accepted" | "declined" | "cancelled" | "withdrawn"
       user_role: "provider" | "farmer" | "energy_plant" | "recycler" | "charity" | "admin"
       verification_status: "unsubmitted" | "pending" | "approved" | "rejected" | "more_info"
-      waste_type: "edible_food" | "organic_compostable" | "plastic_recyclable" | "energy_feedstock"
+      waste_type: "edible_food" | "organic_compostable" | "plastic_recyclable" | "energy_feedstock" | "paper_cardboard" | "glass_metal"
     }
     CompositeTypes: {
       [_ in never]: never

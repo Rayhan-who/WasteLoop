@@ -29,6 +29,14 @@ describe("resource estimates for organisations", () => {
     assert.equal(out("energy_feedstock", 100, "biodiesel", "electricity"), 300);
   });
 
+  it("paper and glass/metal", () => {
+    assert.equal(out("paper_cardboard", 100, "paperRecycling", "recycledPaper"), 80);
+    assert.equal(out("paper_cardboard", 100, "composting", "compost"), 30);
+    assert.equal(out("glass_metal", 100, "glassMetalRecycling", "recycledGlassMetal"), 90);
+    assert.equal(co2eAvoided("paper_cardboard", 10), 9);
+    assert.equal(co2eAvoided("glass_metal", 10), 6);
+  });
+
   it("every stream has at least one pathway, and bad input gives zeros", () => {
     for (const w of WASTE_TYPES) assert.ok(PATHWAYS_FOR[w].length > 0);
     for (const kg of [-5, Number.NaN, 0]) {

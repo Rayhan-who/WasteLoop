@@ -2,6 +2,7 @@ import "server-only";
 import type { QuantityUnit, WasteType } from "@/lib/domain";
 import { mlFlags } from "./flags";
 import type { MaybePrediction } from "./types";
+import { MIN_CONFIDENCE, VISION_MODEL, classifyWastePhoto, isVisionConfigured, isWasteType, type VisionVerdict } from "./vision";
 
 /**
  * Deferred ML features (Phase 2) — the seam.
@@ -13,15 +14,27 @@ import type { MaybePrediction } from "./types";
  */
 
 /**
- * FR-3.6 — suggest the waste category from a listing photo.
- * Called by: the listing wizard after the first photo is uploaded
- * (getListingSuggestionsAction).
- * Fallback: the provider picks the category manually (always available; a
- * suggestion would only pre-select it, overridably).
+ * FR-3.6 — suggest the waste category from a listing photo (Claude vision,
+ * src/lib/ml/vision.ts). Called by: the listing wizard after the first photo
+ * is uploaded (getListingSuggestionsAction).
+ * The value is a waste stream, or "not_supported" / "unclear". Answers below
+ * MIN_CONFIDENCE are downgraded to "unclear", so a shaky guess is never
+ * offered as a category. `explanation` is what the model saw, in the user's
+ * language.
+ * Fallback: the provider picks the category manually (always available; the
+ * suggestion is only offered, never applied without the provider's tap).
  */
-export async function suggestCategory(photoUrl: string): MaybePrediction<WasteType> {
-  if (!mlFlags.suggestCategory() || !photoUrl) return null;
-  return null;
+export async function suggestCategory(photoUrl: string, locale: "bn" | "en" = "bn"): MaybePrediction<VisionVerdict> {
+  if (!categorySuggestionsEnabled() || !photoUrl) return null;
+  const result = await classifyWastePhoto(photoUrl, locale);
+  if (!result) return null;
+  const verdict = isWasteType(result.category) && result.confidence < MIN_CONFIDENCE ? "unclear" : result.category;
+  return { value: verdict, confidence: result.confidence, modelVersion: VISION_MODEL, explanation: result.items };
+}
+
+/** Whether photo suggestions are switched on and configured (flag + API key). */
+export function categorySuggestionsEnabled(): boolean {
+  return mlFlags.suggestCategory() && isVisionConfigured();
 }
 
 /**

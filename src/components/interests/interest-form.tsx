@@ -78,7 +78,7 @@ export function InterestForm({ initialCentre }: { initialCentre: LatLng | null }
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">{t("streams")}</legend>
         <p className="text-sm text-wl-ink-soft">{t("emptyMeansAny")}</p>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {WASTE_TYPES.map((type) => {
             const Icon = WASTE_STREAM_STYLES[type].icon;
             return (

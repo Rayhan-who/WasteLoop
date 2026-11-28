@@ -1,4 +1,4 @@
-import { Flame, Recycle, Sprout, UtensilsCrossed, type LucideIcon } from "lucide-react";
+import { Flame, GlassWater, Newspaper, Recycle, Sprout, UtensilsCrossed, type LucideIcon } from "lucide-react";
 import type { WasteType } from "@/lib/domain";
 
 /**
@@ -10,7 +10,9 @@ import type { WasteType } from "@/lib/domain";
  *  - Stream colours are chips, never fills: a pale `tint` background with the
  *    family's `text` colour, plus a small icon in the saturated `iconColor`.
  *  - Never colour alone: every stream has an icon, a text label, and a map-pin
- *    letter, so the four streams stay distinguishable under colour blindness.
+ *    letter, so the six streams stay distinguishable under colour blindness.
+ *    (Six hues cannot all clear the palette validator's all-pairs floor next
+ *    to the brand orange and green; the icon, label and letter carry identity.)
  *
  * Class strings are complete literals so Tailwind can detect them.
  */
@@ -72,5 +74,25 @@ export const WASTE_STREAM_STYLES: Record<WasteType, WasteStreamStyle> = {
     icon: Flame,
     pinLetter: "E",
     label: "energy_feedstock",
+  },
+  paper_cardboard: {
+    tint: "bg-wl-paperstream-tint",
+    text: "text-wl-paperstream-text",
+    iconColor: "text-wl-paperstream",
+    hueVar: "var(--wl-paperstream)",
+    tintVar: "var(--wl-paperstream-tint)",
+    icon: Newspaper,
+    pinLetter: "P",
+    label: "paper_cardboard",
+  },
+  glass_metal: {
+    tint: "bg-wl-glass-tint",
+    text: "text-wl-glass-text",
+    iconColor: "text-wl-glass",
+    hueVar: "var(--wl-glass)",
+    tintVar: "var(--wl-glass-tint)",
+    icon: GlassWater,
+    pinLetter: "G",
+    label: "glass_metal",
   },
 };
