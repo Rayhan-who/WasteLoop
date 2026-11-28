@@ -14,3 +14,13 @@ export const LISTING_STATUS_STYLES: Record<ListingStatus, string> = {
   expired: "border-wl-grey-200 bg-wl-paper text-wl-grey-500",
   removed: "border-wl-danger bg-wl-surface text-wl-danger",
 };
+
+/** Request status chips. Amber is reserved for waiting states (§7.5). */
+export const REQUEST_STATUS_STYLES: Record<"pending" | "accepted" | "completed" | "declined" | "cancelled" | "withdrawn", string> = {
+  pending: "border-transparent bg-wl-pending-tint text-wl-pending-text",
+  accepted: "border-transparent bg-wl-primary-tint text-wl-primary",
+  completed: "border-transparent bg-wl-success-tint text-wl-success",
+  declined: "border-wl-grey-200 bg-wl-paper text-wl-grey-500",
+  cancelled: "border-wl-grey-200 bg-wl-paper text-wl-grey-500",
+  withdrawn: "border-wl-grey-200 bg-wl-paper text-wl-grey-500",
+};

@@ -16,13 +16,13 @@ WasteLoop connects **providers** (households, restaurants, grocery stores, cater
 | 3½ | UI redesign: black-and-white theme, logo, new login/register, app shell with bottom tabs, marketplace with categories, listing detail | ✅ Done |
 | 4 | Listings wizard, photos, map picker, lifecycle, `ml/` seam (FR-3.x) | ✅ Done |
 | 5 | Search: distance, filters, map view, your area, saved interests (FR-4.1–4.4) | ✅ Done |
-| 6 | Requests, messaging, pickups, state machine (FR-5.x, FR-6.1–6.3) | ⏳ |
-| 7 | Payments (mock), receipts (FR-7.1–7.3) | ⏳ |
-| 8 | Ratings, reviews, reporting (FR-8.x) | ⏳ |
-| 9 | Notifications, preferences, realtime, cron (FR-9.x, FR-3.5, FR-6.2) | ⏳ |
-| 10 | Impact tracking (FR-10.x) | ⏳ |
-| 11 | Admin dashboard and audit log (FR-11.1–11.3) | ⏳ |
-| 12 | Organisation verification and badges (FR-2.x) | ⏳ |
+| 6 | Requests, messaging, pickups, state machine (FR-5.x, FR-6.1–6.3) | ✅ Done |
+| 7 | Payments (mock), receipts (FR-7.1–7.3) | ✅ Done |
+| 8 | Ratings, reviews, reporting (FR-8.x) | ✅ Done |
+| 9 | Notifications, preferences, realtime, cron (FR-9.x, FR-3.5, FR-6.2) | ✅ Done |
+| 10 | Impact tracking (FR-10.x) | ✅ Done |
+| 11 | Admin dashboard and audit log (FR-11.1–11.3) | ✅ Done |
+| 12 | Organisation verification and badges (FR-2.x) | ✅ Done |
 | 13 | Polish, accessibility, full traceability, deployment guide | ⏳ |
 
 ## Tech stack
@@ -89,6 +89,9 @@ The schema lives in hand-written SQL migrations in [`supabase/migrations/`](supa
 | `010_account.sql` | E-mail sync, `data_removal_requests` |
 | `011_listing_helpers.sql` | `price_reference()`: the FR-7.4 price-hint fallback |
 | `012_search_and_interests.sql` | `search_listings()` (filters, distance, sort), `my_location()`, `my_interests()`, `interested_users_for_listing()` |
+| `013_exchange.sql` | The exchange as atomic `SECURITY DEFINER` RPCs (request, accept, decline, withdraw, cancel, message, propose / confirm / cancel pickup, confirm handover), `create_notification()`, `quantity_to_kg()`, `my_requests()`, listing-match and review notifications, Realtime publication |
+| `014_payments.sql` | `payment_start()`, `payment_record_result()` (service role only, idempotent), `receipt_for_request()` |
+| `015_notifications_cron.sql` | `expire_listings()`, `send_pickup_reminders()` (24 h and 2 h), `pending_notification_dispatch()`, `mark_notifications_dispatched()`; all service role only |
 
 [`supabase/seed.sql`](supabase/seed.sql) creates eight demo accounts (password `WasteLoop#2026`) and 20 listings across Dhaka, in every stream, offer type and status. It also includes completed exchanges with reviews, a paid sale with a receipt, impact records, a verification queue and an open report.
 
@@ -186,11 +189,30 @@ Every FR ID from the SRS maps to the file(s) that implement it. This table grows
 | — | Community counters (kg diverted, active listings, completed handovers) | [`src/app/(app)/dashboard/page.tsx`](src/app/(app)/dashboard/page.tsx) (`public_impact_stats()`) |
 | — | Login-first access (deny by default) | [`src/lib/routes.ts`](src/lib/routes.ts), [`src/lib/supabase/middleware.ts`](src/lib/supabase/middleware.ts), [`src/app/page.tsx`](src/app/page.tsx), [`tests/routes.test.ts`](tests/routes.test.ts) |
 | — | Role-aware dashboard | [`src/app/(app)/dashboard/page.tsx`](src/app/(app)/dashboard/page.tsx) |
-| FR-5.3 | Messaging opens only after acceptance | [`005_exchange.sql`](supabase/migrations/005_exchange.sql) (`is_accepted_request_party`), [`008_rls.sql`](supabase/migrations/008_rls.sql), [`tests/db/privacy.test.ts`](tests/db/privacy.test.ts) |
-| FR-6.1 | Pickup inside the availability window | [`005_exchange.sql`](supabase/migrations/005_exchange.sql) (`pickups_validate_window`), [`tests/db/integrity.test.ts`](tests/db/integrity.test.ts) |
-| FR-7.2 | Sequential receipt numbers | [`005_exchange.sql`](supabase/migrations/005_exchange.sql) (`receipt_number_seq`, `transactions_validate`) |
+| FR-2.1 | Organisation verification: legal name, registration number, private document upload, resubmission | [`src/components/settings/verification-form.tsx`](src/components/settings/verification-form.tsx), [`src/lib/actions/verification.ts`](src/lib/actions/verification.ts), [`009_storage.sql`](supabase/migrations/009_storage.sql) (`verification-docs`) |
+| FR-2.2 | Admin approves / rejects / asks for more info; verified badge on listings and profiles | [`src/app/(admin)/admin/verifications/page.tsx`](src/app/(admin)/admin/verifications/page.tsx), `reviewVerificationAction` in [`src/lib/actions/admin.ts`](src/lib/actions/admin.ts), [`src/app/(app)/users/[id]/page.tsx`](src/app/(app)/users/[id]/page.tsx) |
+| FR-5.1 | Request a listing with a message (takers only, one open request each, not your own) | [`013_exchange.sql`](supabase/migrations/013_exchange.sql) (`exchange_create_request`), [`src/components/exchange/request-button.tsx`](src/components/exchange/request-button.tsx), [`src/lib/actions/exchange.ts`](src/lib/actions/exchange.ts), [`tests/db/exchange.test.ts`](tests/db/exchange.test.ts) |
+| FR-5.2 | Accept (reserves the listing, tells other requesters), decline, withdraw, cancel | `exchange_accept_request`, `exchange_decline_request`, `exchange_withdraw_request`, `exchange_cancel`; [`src/lib/exchange/transitions.ts`](src/lib/exchange/transitions.ts), [`src/components/exchange/exchange-actions.tsx`](src/components/exchange/exchange-actions.tsx), [`src/app/(app)/requests/`](src/app/(app)/requests/), [`tests/transitions.test.ts`](tests/transitions.test.ts) |
+| FR-5.3 | Messaging opens only after acceptance; live chat | `exchange_send_message` (direct inserts revoked), [`src/components/exchange/chat.tsx`](src/components/exchange/chat.tsx) (Realtime), [`tests/db/privacy.test.ts`](tests/db/privacy.test.ts) |
+| FR-5.4 | Both sides confirm the handover; completion marks the listing collected | `exchange_confirm_handover`, [`src/components/exchange/pickup-panel.tsx`](src/components/exchange/pickup-panel.tsx), [`tests/db/exchange.test.ts`](tests/db/exchange.test.ts) |
+| FR-6.1 | Propose, confirm, reschedule and cancel a pickup inside the availability window | `exchange_propose_pickup`, `exchange_confirm_pickup`, `exchange_cancel_pickup`, [`005_exchange.sql`](supabase/migrations/005_exchange.sql) (`pickups_validate_window`), [`src/components/exchange/pickup-panel.tsx`](src/components/exchange/pickup-panel.tsx) |
+| FR-6.2 | Pickup reminders 24 h and 2 h before | [`015_notifications_cron.sql`](supabase/migrations/015_notifications_cron.sql) (`send_pickup_reminders`), [`src/app/api/cron/pickup-reminders/route.ts`](src/app/api/cron/pickup-reminders/route.ts), [`tests/db/cron.test.ts`](tests/db/cron.test.ts) |
+| FR-6.3 | Exchange status at a glance | [`src/components/exchange/status-steps.tsx`](src/components/exchange/status-steps.tsx), [`src/app/(app)/requests/[id]/page.tsx`](src/app/(app)/requests/[id]/page.tsx) |
+| FR-3.5 | Listings expire when their window ends | `expire_listings()`, [`src/app/api/cron/expire-listings/route.ts`](src/app/api/cron/expire-listings/route.ts), [`tests/db/cron.test.ts`](tests/db/cron.test.ts) |
+| FR-7.1 | Pay for a for-sale listing through a provider interface (mock gateway) | [`014_payments.sql`](supabase/migrations/014_payments.sql), [`src/lib/payments/`](src/lib/payments/), [`src/app/api/payments/callback/route.ts`](src/app/api/payments/callback/route.ts), [`src/components/exchange/payment-panel.tsx`](src/components/exchange/payment-panel.tsx), [`tests/db/payments.test.ts`](tests/db/payments.test.ts) |
+| FR-7.2 | Sequential receipt numbers; printable receipt | [`005_exchange.sql`](supabase/migrations/005_exchange.sql) (`receipt_number_seq`), `receipt_for_request()`, [`src/app/(app)/requests/[id]/receipt/page.tsx`](src/app/(app)/requests/[id]/receipt/page.tsx) |
 | FR-7.3 | Free and donation listings never charged | [`004_listings.sql`](supabase/migrations/004_listings.sql) (`listings_price_only_for_sale`), [`005_exchange.sql`](supabase/migrations/005_exchange.sql) (`transactions_only_for_sale` + composite FK), [`tests/db/integrity.test.ts`](tests/db/integrity.test.ts) |
-| FR-11.3 | Append-only admin audit log | [`006_trust_notifications_impact.sql`](supabase/migrations/006_trust_notifications_impact.sql), [`008_rls.sql`](supabase/migrations/008_rls.sql), [`tests/db/integrity.test.ts`](tests/db/integrity.test.ts) |
+| FR-8.1 | Rate and review the other party after a completed exchange | [`src/components/exchange/review-form.tsx`](src/components/exchange/review-form.tsx), [`src/lib/actions/trust.ts`](src/lib/actions/trust.ts), [`005_exchange.sql`](supabase/migrations/005_exchange.sql) (review integrity) |
+| FR-8.2 | Public profile with average rating and reviews | [`src/app/(app)/users/[id]/page.tsx`](src/app/(app)/users/[id]/page.tsx) |
+| FR-8.3 | Report a listing or user | [`src/components/trust/report-button.tsx`](src/components/trust/report-button.tsx), `reportAction`, [`src/lib/report-reasons.ts`](src/lib/report-reasons.ts) |
+| FR-9.1 | In-app notifications for every exchange event, live bell, mark read | `create_notification()`, [`src/lib/notifications/`](src/lib/notifications/), [`src/components/app-shell/notification-bell.tsx`](src/components/app-shell/notification-bell.tsx), [`src/app/(app)/notifications/page.tsx`](src/app/(app)/notifications/page.tsx) |
+| FR-9.2 | Per-channel preferences (in-app, e-mail, SMS); e-mail/SMS dispatch seam | [`src/components/settings/notification-preferences.tsx`](src/components/settings/notification-preferences.tsx), [`src/lib/notifications/dispatchers.ts`](src/lib/notifications/dispatchers.ts), `pending_notification_dispatch()` |
+| FR-9.3 | Alerts for new listings matching saved interests | `notify_listing_published()` (called after publish / resume) |
+| FR-10.1 | Personal impact: kg given and collected, by stream and month, meals equivalent | [`src/app/(app)/impact/page.tsx`](src/app/(app)/impact/page.tsx), `impact_records` written by `exchange_confirm_handover` |
+| FR-10.2 | Documented kg conversion, identical in SQL and TypeScript | `quantity_to_kg()`, [`src/lib/impact/conversion.ts`](src/lib/impact/conversion.ts), [`tests/impact.test.ts`](tests/impact.test.ts) |
+| FR-11.1 | Admin overview, listing moderation, reports queue | [`src/app/(admin)/admin/`](src/app/(admin)/admin/), [`src/lib/actions/admin.ts`](src/lib/actions/admin.ts) |
+| FR-11.2 | Suspend / reinstate users; action data-removal requests | [`src/app/(admin)/admin/users/page.tsx`](src/app/(admin)/admin/users/page.tsx), `setSuspendedAction`, `completeRemovalRequestAction` |
+| FR-11.3 | Append-only admin audit log, written by every admin action and shown to admins | [`006_trust_notifications_impact.sql`](supabase/migrations/006_trust_notifications_impact.sql), [`src/app/(admin)/admin/audit/page.tsx`](src/app/(admin)/admin/audit/page.tsx), [`tests/db/integrity.test.ts`](tests/db/integrity.test.ts) |
 | — | RLS on every table; `is_admin()` from `user_roles` | [`008_rls.sql`](supabase/migrations/008_rls.sql), [`src/lib/auth.ts`](src/lib/auth.ts), [`tests/db/integrity.test.ts`](tests/db/integrity.test.ts) |
 
 ## Deferred — Phase 2 (ML)
@@ -204,10 +226,10 @@ These SRS requirements are deliberately not built in this phase. [`src/lib/ml/in
 | FR-3.8 | Freshness indicator | `freshnessIndicator` | Listing detail page | Availability window and time left |
 | FR-4.5 | Personalised recommendations | `recommendListings` | `getMarketplacePage` | Available before reserved, then nearest first when a location is known, otherwise newest first |
 | FR-4.6 | Supply/demand forecasting | `forecastSupplyDemand` | Provider dashboard | Not shown |
-| FR-6.4 | Route clustering | `clusterRoutes` | Requests overview (milestone 6) | Left out of the UI |
-| FR-6.5 | Completion-likelihood score | `completionLikelihood` | Exchange workspace (milestone 6) | Not shown |
+| FR-6.4 | Route clustering | `clusterRoutes` | Requests overview | Left out of the UI |
+| FR-6.5 | Completion-likelihood score | `completionLikelihood` | Exchange workspace | Not shown |
 | FR-7.4 | Fair price suggestion | `suggestPrice` | Listing wizard, step 3 (for sale) | `price_reference()`: median price per unit for the same stream and unit from paid sales in the last 180 days, shown only with 5 or more samples |
-| FR-11.4 | Anomaly detection | `detectAnomalies` | Admin dashboard (milestone 11) | Admin review of user reports |
+| FR-11.4 | Anomaly detection | `detectAnomalies` | Admin overview | Admin review of user reports |
 | FR-11.5 | Content screening | `screenContent` | `createListingAction`, `updateListingAction` | Manual user reports only |
 
 ## Decisions
@@ -249,8 +271,8 @@ Choices made where the brief was ambiguous or the toolchain had changed.
 33. **"Remember me" is real.** Unticked, Supabase's auth cookies are written without `Max-Age` / `Expires`, so they end when the browser closes. The choice is kept in a small `wl_remember` cookie that the proxy and server client both read ([`src/lib/supabase/cookie-policy.ts`](src/lib/supabase/cookie-policy.ts)).
 34. **`/marketplace` is the browse page.** The original spec calls it `/browse`; that route now redirects to `/marketplace`, keeping any filters.
 35. **Navigation never leads to a missing page.** [`src/lib/nav.ts`](src/lib/nav.ts) lists every app section with a `ready` flag. Sections arriving in later milestones (post a listing, requests, impact) stay hidden until their page exists. Notifications that link into such a section are shown without a link.
-36. **Notifications inbox ahead of milestone 9.** The bell in the design needs a destination, so a read-only inbox exists now. Live updates, mark-as-read and preferences arrive in milestone 9.
-37. **Requesting a listing arrives in milestone 6.** The listing page shows a disabled "Request this" button until the request flow exists.
+36. **Notifications inbox ahead of milestone 9.** The bell needed a destination before milestone 9, so a read-only inbox came first. Superseded: the inbox is now live, with mark-as-read and preferences (decisions 56–57).
+37. **Requesting a listing arrived in milestone 6.** Until then the listing page showed a disabled "Request this" button. Superseded by the request flow (decision 54).
 38. **Illustration licence.** The garbage-truck illustration matches Storyset's free style, which requires attribution, so the login page credits it. Replace it, or keep the credit, before publishing.
 39. **Marketplace sort.** Until distance sorting arrives in milestone 5, listings show available before reserved, newest first. This is also the documented fallback for FR-4.5 recommendations.
 
@@ -271,9 +293,28 @@ Choices made where the brief was ambiguous or the toolchain had changed.
 52. **Map view shows up to 200 listings** at once instead of paging. Listings that share a grid cell are spread in a small ring so each pin stays clickable.
 53. **Interest alerts are wired at the database level now, delivered in milestone 9.** `interested_users_for_listing()` returns who should hear about a new listing (active interest, matching stream and offer, within radius, never the provider). Milestone 9's notification helper calls it when a listing is published. It is not callable by clients.
 
+54. **Every exchange step is one database function.** Requests, acceptance, messages, pickups and handovers are `SECURITY DEFINER` RPCs in [`013_exchange.sql`](supabase/migrations/013_exchange.sql). Each locks the request row, checks who is calling and whether the step is allowed, changes every affected row (request, listing, pickup, impact records) and writes the notifications, all in one transaction. Clients lost direct INSERT/UPDATE on `requests` and `pickups` and INSERT on `messages`, so the state machine cannot be bypassed through the API. The same rules are mirrored in [`src/lib/exchange/transitions.ts`](src/lib/exchange/transitions.ts) to decide which buttons to show.
+55. **Accepting one request reserves the listing.** Other pending requesters are told it was reserved elsewhere, and their requests stay pending: if the accepted exchange is cancelled, the listing returns to the marketplace and they can still be accepted.
+56. **Notifications are stored as a type plus parameters** and rendered when read, in the reader's current language (`notificationTypes.*` in the message files). Switching language translates old notifications too. E-mail and SMS use the same text in the recipient's saved language.
+57. **In-app is the only default channel.** E-mail and SMS are opt-in per group in Settings. A notification type the user has switched off in-app is stored already read, so it never shows on the badge. Only a console dispatcher exists; Resend (e-mail) and an SMS gateway plug into [`src/lib/notifications/dispatchers.ts`](src/lib/notifications/dispatchers.ts).
+58. **The payment callback uses the service role.** The gateway's callback is not a signed-in user, so [`src/app/api/payments/callback/route.ts`](src/app/api/payments/callback/route.ts) verifies the provider's signature and then records the result with the server-only admin client. `payment_record_result()` is executable by the service role only and is idempotent, so a repeated callback changes nothing.
+59. **Pay before handover.** For-sale listings cannot be completed until paid. Cancelling a paid exchange marks the transaction refunded; with a real gateway the refund call goes in the same place.
+60. **Crons run hourly, and Vercel Hobby only allows daily crons.** [`vercel.json`](vercel.json) schedules both jobs hourly, which needs a Pro plan. On Hobby, change both schedules to once a day, or call the two `/api/cron/*` routes hourly from an external scheduler (for example GitHub Actions) with the `CRON_SECRET` bearer token. Listings still disappear from search the moment they expire (decision 20); only the status flip and reminders are delayed.
+61. **Impact counts once per side.** A completed pickup writes one `impact_records` row for the provider (given) and one for the taker (collected). Community totals count each exchange once.
+62. **Suspended users see only a notice.** The `(app)` layout shows a suspension screen with a sign-out button. The real enforcement is in the database (`is_active_user()` in RLS and every exchange RPC).
+63. **Erasing a user deletes the auth user** with the service-role admin API, which cascades through their data. If that fails, the profile is anonymised and the account banned instead. Either way the removal request is closed and the action is audited.
+64. **Admin actions always leave a trace.** Every admin Server Action re-checks `is_admin()`, writes `admin_audit_log`, and notifies the affected user with the reason the admin typed.
+
 ## Payments
 
-_Written in milestone 7: the `PaymentProvider` interface, the mock provider, and where SSLCommerz or bKash would plug in._
+WasteLoop never holds money. A provider takes the payment and reports the outcome through a verified callback.
+
+1. The taker presses **Pay** on the exchange page. `startPaymentAction` calls `payment_start()`, which creates (or reuses) a pending `transactions` row for the exact listing price, then asks the provider for a checkout URL.
+2. The taker pays on the provider's page. Today that is the built-in demo gateway at `/payments/mock/[id]`, which can also simulate a failure.
+3. The provider calls back to [`/api/payments/callback`](src/app/api/payments/callback/route.ts). The callback is verified by `PaymentProvider.verifyCallback` (the mock uses an HMAC signature with `PAYMENT_MOCK_SECRET`, valid for 10 minutes), then recorded by `payment_record_result()`, which notifies both sides.
+4. Both sides can open and print the receipt at `/requests/[id]/receipt`.
+
+**Adding SSLCommerz or bKash.** Implement the `PaymentProvider` interface in [`src/lib/payments/types.ts`](src/lib/payments/types.ts): `createCheckout` opens a session with the gateway's API and returns its redirect URL; `verifyCallback` validates the IPN (SSLCommerz: call the validation API with `val_id` and compare the amount; bKash: execute and query the payment with the `paymentID`). Register it in [`src/lib/payments/index.ts`](src/lib/payments/index.ts), add its credentials as server-only environment variables, and set `PAYMENT_PROVIDER`. Nothing else changes.
 
 ## Deployment (Vercel + Supabase)
 

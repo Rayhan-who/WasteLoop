@@ -45,7 +45,16 @@ const enFlat = flatten(en as Messages);
 const bnFlat = flatten(bn as Messages);
 
 /** Keys whose value is legitimately identical in both files (brand name, language self-names). */
-const IDENTICAL_ALLOWED = new Set(["common.appName", "common.languageNames.bn", "common.languageNames.en", "footer.copyright"]);
+const IDENTICAL_ALLOWED = new Set([
+  "common.appName",
+  "common.languageNames.bn",
+  "common.languageNames.en",
+  "footer.copyright",
+  // Bodies that are nothing but the user-written text ({preview} / {note}).
+  "notificationTypes.message_new.body",
+  "notificationTypes.verification_rejected.body",
+  "notificationTypes.verification_more_info.body",
+]);
 
 describe("message catalogues", () => {
   it("bn.json has every key in en.json", () => {

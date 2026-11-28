@@ -15,6 +15,12 @@ import { fail, type ActionFailure, type ActionResult } from "./result";
 
 const PHOTO_BUCKET = "listing-photos";
 
+/** FR-4.3 → FR-9.1: notify users whose saved interests match a newly live listing. Best effort. */
+async function notifyInterested(supabase: Awaited<ReturnType<typeof createClient>>, id: string) {
+  const { error } = await supabase.rpc("notify_listing_published", { p_listing: id });
+  if (error) console.error("notify_listing_published", error.message);
+}
+
 function revalidateListing(id?: string) {
   revalidatePath("/my-listings");
   revalidatePath("/marketplace");
@@ -100,6 +106,7 @@ export async function createListingAction(input: ListingInput, publish: boolean)
     }
   }
 
+  if (publish) await notifyInterested(supabase, listing.id);
   revalidateListing(listing.id);
   return { ok: true, data: { id: listing.id } };
 }
@@ -155,6 +162,7 @@ export async function updateListingAction(id: string, input: ListingInput, publi
     }
   }
   if (removed.length > 0) await supabase.storage.from(PHOTO_BUCKET).remove(removed);
+  if (nextStatus === "available" && status !== "available") await notifyInterested(supabase, id);
 
   revalidateListing(id);
   return { ok: true, data: { id } };
@@ -190,6 +198,7 @@ export async function setListingStatusAction(id: string, action: ListingAction):
     console.error("setListingStatusAction", error);
     return fail("generic");
   }
+  if (next === "available") await notifyInterested(supabase, id);
   revalidateListing(id);
   return { ok: true };
 }

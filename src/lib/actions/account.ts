@@ -105,11 +105,7 @@ export async function deactivateAccountAction(input: DeactivateInput): Promise<A
 
   const steps = await Promise.all([
     supabase.from("listings").update({ status: "paused" }).eq("provider_id", user.id).eq("status", "available"),
-    supabase
-      .from("requests")
-      .update({ status: "withdrawn", decided_at: new Date().toISOString() })
-      .eq("taker_id", user.id)
-      .eq("status", "pending"),
+    supabase.rpc("withdraw_my_pending_requests"),
   ]);
   const stepError = steps.find((s) => s.error)?.error;
   if (stepError) {

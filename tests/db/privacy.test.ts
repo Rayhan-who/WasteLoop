@@ -185,26 +185,19 @@ describe("requests and messages", () => {
   });
 
   it("messaging is closed until the request is accepted (FR-5.3)", async () => {
-    const msg = await as(db, user(U.annadan), (tx) =>
-      errorOf(
-        tx.query("insert into public.messages (request_id, sender_id, body) values ($1, $2, 'hello')", [
-          R.lunchPending,
-          U.annadan,
-        ]),
-      ),
-    );
-    assert.match(msg, /row-level security/);
+    const msg = await as(db, user(U.annadan), (tx) => errorOf(tx.query("select public.exchange_send_message($1, 'hello')", [R.lunchPending])));
+    assert.match(msg, /WL:not_allowed/);
   });
 
   it("an outsider cannot post into someone else's conversation", async () => {
-    const msg = await as(db, user(U.sobuj), (tx) =>
-      errorOf(
-        tx.query("insert into public.messages (request_id, sender_id, body) values ($1, $2, 'hi')", [
-          R.petAccepted,
-          U.sobuj,
-        ]),
-      ),
+    const msg = await as(db, user(U.sobuj), (tx) => errorOf(tx.query("select public.exchange_send_message($1, 'hi')", [R.petAccepted])));
+    assert.match(msg, /WL:not_allowed/);
+  });
+
+  it("messages cannot be inserted directly, bypassing the rules", async () => {
+    const msg = await as(db, user(U.purnota), (tx) =>
+      errorOf(tx.query("insert into public.messages (request_id, sender_id, body) values ($1, $2, 'hi')", [R.petAccepted, U.purnota])),
     );
-    assert.match(msg, /row-level security/);
+    assert.match(msg, /permission denied/);
   });
 });

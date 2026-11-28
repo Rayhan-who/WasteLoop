@@ -1,0 +1,167 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Leaf, Utensils } from "lucide-react";
+import { getFormatter, getTranslations } from "next-intl/server";
+import { PageBanner } from "@/components/app-shell/page-banner";
+import { StreamChip } from "@/components/listings/stream-chip";
+import { Button } from "@/components/ui/button";
+import { WASTE_TYPES, type WasteType } from "@/lib/domain";
+import { KG_PER_MEAL } from "@/lib/impact/conversion";
+import { createClient, getCurrentUser } from "@/lib/supabase/server";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("impact"))("title") };
+}
+
+/**
+ * FR-10.x personal impact: kilograms kept out of landfill (as giver and as
+ * collector), by stream, by month, and meals for edible food. Impact rows are
+ * written when a handover completes, using the documented kg conversion.
+ * Only the user's own rows are read (RLS), so aggregating them here is cheap.
+ */
+export default async function ImpactPage() {
+  const [t, format, user, supabase] = await Promise.all([getTranslations("impact"), getFormatter(), getCurrentUser(), createClient()]);
+  const [{ data }, community] = await Promise.all([
+    supabase.from("impact_records").select("role_side, waste_type, quantity_kg, diverted_at").eq("user_id", user?.id ?? "").order("diverted_at").limit(2000),
+    supabase.rpc("public_impact_stats"),
+  ]);
+  const rows = data ?? [];
+  const kg = (filter: (r: (typeof rows)[number]) => boolean) => rows.filter(filter).reduce((s, r) => s + Number(r.quantity_kg), 0);
+
+  const total = kg(() => true);
+  const given = kg((r) => r.role_side === "provider");
+  const collected = kg((r) => r.role_side === "taker");
+  const byStream = WASTE_TYPES.map((type) => ({ type, kg: kg((r) => r.waste_type === type) })).filter((s) => s.kg > 0);
+  const meals = Math.floor(kg((r) => r.waste_type === "edible_food") / KG_PER_MEAL);
+
+  // Last six months, oldest first.
+  const now = new Date();
+  const months = Array.from({ length: 6 }, (_, i) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 5 + i, 1)));
+  const monthly = months.map((m) => ({
+    month: m,
+    kg: kg((r) => {
+      const d = new Date(r.diverted_at);
+      return d.getUTCFullYear() === m.getUTCFullYear() && d.getUTCMonth() === m.getUTCMonth();
+    }),
+  }));
+  const peak = Math.max(1, ...monthly.map((m) => m.kg));
+  const n = (v: number) => format.number(v, { maximumFractionDigits: 1 });
+  const communityKg = Number(community.data?.[0]?.kg_diverted ?? 0);
+
+  return (
+    <>
+      <PageBanner eyebrow={t("eyebrow")} title={t("title")} subtitle={t("subtitle")} />
+      <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 md:px-8">
+        {rows.length === 0 ? (
+          <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-wl-grey-200 bg-wl-surface px-6 py-14 text-center">
+            <Leaf aria-hidden className="size-10 text-wl-success" />
+            <h2 className="text-lg font-medium">{t("emptyTitle")}</h2>
+            <p className="max-w-sm text-wl-ink-soft">{t("emptyBody")}</p>
+            <Button asChild className="rounded-full">
+              <Link href="/marketplace">{t("emptyCta")}</Link>
+            </Button>
+          </div>
+        ) : (
+          <>
+            <section aria-label={t("totalsLabel")} className="grid gap-3 sm:grid-cols-3">
+              <div className="rounded-2xl border border-wl-border bg-wl-surface p-5">
+                <p className="text-sm text-wl-ink-soft">{t("total")}</p>
+                <p className="text-3xl font-medium text-wl-success">{t("kg", { kg: n(total) })}</p>
+              </div>
+              <div className="rounded-2xl border border-wl-border bg-wl-surface p-5">
+                <p className="text-sm text-wl-ink-soft">{t("given")}</p>
+                <p className="text-2xl font-medium">{t("kg", { kg: n(given) })}</p>
+              </div>
+              <div className="rounded-2xl border border-wl-border bg-wl-surface p-5">
+                <p className="text-sm text-wl-ink-soft">{t("collected")}</p>
+                <p className="text-2xl font-medium">{t("kg", { kg: n(collected) })}</p>
+              </div>
+            </section>
+
+            {meals > 0 ? (
+              <p className="flex items-center gap-3 rounded-2xl bg-wl-success-tint p-4 text-wl-success">
+                <Utensils aria-hidden className="size-6 shrink-0" />
+                {t("meals", { count: meals, formatted: format.number(meals) })}
+              </p>
+            ) : null}
+
+            <div className="grid gap-4 lg:grid-cols-2">
+              <section aria-labelledby="impact-streams" className="space-y-3 rounded-2xl border border-wl-border bg-wl-surface p-5">
+                <h2 id="impact-streams" className="font-medium">
+                  {t("byStream")}
+                </h2>
+                <ul className="space-y-3">
+                  {byStream.map((s) => (
+                    <li key={s.type} className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <StreamChip type={s.type as WasteType} />
+                        <span className="text-sm font-medium">{t("kg", { kg: n(s.kg) })}</span>
+                      </div>
+                      <div className="h-2 overflow-hidden rounded-full bg-wl-chrome-soft" aria-hidden>
+                        <div className="h-full rounded-full bg-wl-success" style={{ width: `${Math.max(4, (s.kg / total) * 100)}%` }} />
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+
+              <section aria-labelledby="impact-months" className="space-y-3 rounded-2xl border border-wl-border bg-wl-surface p-5">
+                <h2 id="impact-months" className="font-medium">
+                  {t("byMonth")}
+                </h2>
+                <table className="sr-only">
+                  <caption>{t("byMonth")}</caption>
+                  <tbody>
+                    {monthly.map((m) => (
+                      <tr key={m.month.toISOString()}>
+                        <th scope="row">{format.dateTime(m.month, { month: "long", year: "numeric", timeZone: "UTC" })}</th>
+                        <td>{t("kg", { kg: n(m.kg) })}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <div aria-hidden className="flex h-40 items-end gap-2">
+                  {monthly.map((m) => (
+                    <div key={m.month.toISOString()} className="flex flex-1 flex-col items-center gap-1">
+                      <span className="text-[11px] text-wl-ink-soft">{m.kg > 0 ? n(m.kg) : ""}</span>
+                      <div className="w-full rounded-t-md bg-wl-success" style={{ height: `${m.kg > 0 ? Math.max(6, (m.kg / peak) * 112) : 2}px`, opacity: m.kg > 0 ? 1 : 0.25 }} />
+                      <span className="text-[11px] text-wl-ink-muted">{format.dateTime(m.month, { month: "short", timeZone: "UTC" })}</span>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            </div>
+          </>
+        )}
+
+        <section aria-labelledby="impact-community" className="rounded-2xl border border-wl-border bg-wl-surface p-5">
+          <h2 id="impact-community" className="text-xs tracking-wide text-wl-ink-muted uppercase">
+            {t("community")}
+          </h2>
+          <p className="mt-1 text-2xl font-medium text-wl-success">{t("kg", { kg: n(communityKg) })}</p>
+        </section>
+
+        <details className="rounded-2xl border border-wl-border bg-wl-surface p-5 text-sm">
+          <summary className="cursor-pointer font-medium">{t("howCalculated")}</summary>
+          <p className="mt-2 text-wl-ink-soft">{t("howBody")}</p>
+          <table className="mt-3 w-full">
+            <thead>
+              <tr className="border-b border-wl-border text-left">
+                <th className="py-1 font-medium">{t("unit")}</th>
+                <th className="py-1 font-medium">{t("rule")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(["kg", "litre", "item", "bag"] as const).map((u) => (
+                <tr key={u} className="border-b border-wl-border last:border-0">
+                  <td className="py-1.5">{t(`units.${u}`)}</td>
+                  <td className="py-1.5">{t(`rules.${u}`)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </details>
+      </div>
+    </>
+  );
+}

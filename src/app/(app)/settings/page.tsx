@@ -7,11 +7,15 @@ import { Button } from "@/components/ui/button";
 import { logoutAction } from "@/lib/actions/auth";
 import { DeactivateAccount } from "@/components/settings/deactivate-account";
 import { MyAreaForm } from "@/components/settings/my-area-form";
+import { NotificationPreferences } from "@/components/settings/notification-preferences";
 import { PreferencesForm } from "@/components/settings/preferences-form";
 import { ProfileForm } from "@/components/settings/profile-form";
 import { RolesForm } from "@/components/settings/roles-form";
 import { SettingsSection } from "@/components/settings/settings-section";
+import { VerificationForm } from "@/components/settings/verification-form";
 import type { SelfServiceRole } from "@/lib/design/roles";
+import type { VerificationStatus } from "@/lib/domain";
+import { CHANNELS, DEFAULT_CHANNELS, NOTIFICATION_GROUPS, type Channel, type NotificationGroup } from "@/lib/notifications/types";
 import { getCurrentProfile } from "@/lib/profile";
 import { LOGIN_PATH } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
@@ -21,15 +25,35 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Settings: profile, roles, language and theme, account deactivation.
- * Organisation verification (milestone 12) and notification preferences
- * (milestone 9) are added as further sections.
+ * Settings: profile, area, roles, organisation verification (FR-2.1),
+ * notification preferences (FR-9.2), language and theme, sign-out and
+ * account deactivation.
  */
 export default async function SettingsPage() {
   const [t, profile, supabase] = await Promise.all([getTranslations("settings"), getCurrentProfile(), createClient()]);
   if (!profile) redirect(LOGIN_PATH);
-  const { data: here } = await supabase.rpc("my_location");
+  const [{ data: here }, { data: prefRows }, { data: org }] = await Promise.all([
+    supabase.rpc("my_location"),
+    supabase.from("notification_preferences").select("notification_type, channels").eq("user_id", profile.id),
+    supabase
+      .from("organisations")
+      .select("legal_name, registration_number, document_path, verification_status, reviewer_note")
+      .eq("owner_id", profile.id)
+      .maybeSingle(),
+  ]);
   const area = here?.[0];
+
+  // Preferences are stored per type; the UI shows one row per group, using the
+  // first saved type in each group (the action always writes a whole group).
+  const saved = new Map((prefRows ?? []).map((r) => [r.notification_type, r.channels as Channel[]]));
+  const prefs = Object.fromEntries(
+    (Object.keys(NOTIFICATION_GROUPS) as NotificationGroup[]).map((g) => {
+      const hit = NOTIFICATION_GROUPS[g].map((type) => saved.get(type)).find((c) => c !== undefined);
+      return [g, (hit ?? DEFAULT_CHANNELS).filter((c) => (CHANNELS as readonly string[]).includes(c))];
+    }),
+  ) as Record<NotificationGroup, Channel[]>;
+  // Any participant role can belong to an organisation and ask to be verified.
+  const isOrg = profile.roles.length > 0;
 
   return (
     <>
@@ -58,6 +82,29 @@ export default async function SettingsPage() {
 
       <SettingsSection id="settings-roles" title={t("roles.title")} description={t("roles.description")}>
         <RolesForm initial={profile.roles.filter((r): r is SelfServiceRole => r !== "admin")} />
+      </SettingsSection>
+
+      {isOrg ? (
+        <SettingsSection id="settings-verification" title={t("verification.title")} description={t("verification.description")}>
+          <VerificationForm
+            userId={profile.id}
+            current={
+              org
+                ? {
+                    status: org.verification_status as VerificationStatus,
+                    legalName: org.legal_name,
+                    registrationNumber: org.registration_number ?? "",
+                    documentPath: org.document_path,
+                    note: org.reviewer_note,
+                  }
+                : null
+            }
+          />
+        </SettingsSection>
+      ) : null}
+
+      <SettingsSection id="settings-notifications" title={t("notifications.title")} description={t("notifications.description")}>
+        <NotificationPreferences initial={prefs} hasPhone={Boolean(profile.phone)} />
       </SettingsSection>
 
       <SettingsSection id="settings-preferences" title={t("preferences.title")}>

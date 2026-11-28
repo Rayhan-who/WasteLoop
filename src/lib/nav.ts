@@ -28,8 +28,8 @@ export const APP_NAV: readonly AppNavItem[] = [
   { href: "/listings/new", label: "postListing", icon: PackagePlus, ready: true, roles: ["provider"], tab: true, match: /^\/listings\/new/ },
   { href: "/my-listings", label: "myListings", icon: List, ready: true, roles: ["provider"], tab: false, match: /^\/(my-listings|listings\/[^/]+\/edit)/ },
   { href: "/interests", label: "interests", icon: Bookmark, ready: true, tab: false, match: /^\/interests/ },
-  { href: "/requests", label: "requests", icon: Send, ready: false, tab: true, match: /^\/requests/ },
-  { href: "/impact", label: "impact", icon: Leaf, ready: false, tab: false, match: /^\/impact/ },
+  { href: "/requests", label: "requests", icon: Send, ready: true, tab: true, match: /^\/requests/ },
+  { href: "/impact", label: "impact", icon: Leaf, ready: true, tab: false, match: /^\/impact/ },
   { href: "/notifications", label: "notifications", icon: Bell, ready: true, tab: true, match: /^\/notifications/ },
   { href: "/settings", label: "settings", icon: Settings, ready: true, tab: true, match: /^\/settings/ },
 ];

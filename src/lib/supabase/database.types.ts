@@ -360,6 +360,8 @@ export type Database = {
           read_at: string | null
           created_at: string
           updated_at: string
+          actor_id: string | null
+          dispatched_at: string | null
         }
         Insert: {
           id?: string
@@ -372,6 +374,8 @@ export type Database = {
           read_at?: string | null
           created_at?: string
           updated_at?: string
+          actor_id?: string | null
+          dispatched_at?: string | null
         }
         Update: {
           id?: string
@@ -384,8 +388,17 @@ export type Database = {
           read_at?: string | null
           created_at?: string
           updated_at?: string
+          actor_id?: string | null
+          dispatched_at?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "notifications_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "notifications_user_id_fkey"
             columns: ["user_id"]
@@ -942,6 +955,109 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      create_notification: {
+        Args: {
+          p_user: string
+          p_type: string
+          p_params: Json
+          p_link: string
+          p_actor?: string
+        }
+        Returns: string
+      }
+      display_name_of: {
+        Args: {
+          p_user: string
+        }
+        Returns: string
+      }
+      exchange_accept_request: {
+        Args: {
+          p_request: string
+        }
+        Returns: undefined
+      }
+      exchange_cancel: {
+        Args: {
+          p_request: string
+          p_reason?: string
+        }
+        Returns: undefined
+      }
+      exchange_cancel_pickup: {
+        Args: {
+          p_request: string
+          p_reason?: string
+        }
+        Returns: undefined
+      }
+      exchange_confirm_handover: {
+        Args: {
+          p_request: string
+        }
+        Returns: string
+      }
+      exchange_confirm_pickup: {
+        Args: {
+          p_request: string
+        }
+        Returns: undefined
+      }
+      exchange_context: {
+        Args: {
+          p_request: string
+        }
+        Returns: {
+          request_id: string | null
+          request_status: Database["public"]["Enums"]["request_status"] | null
+          taker_id: string | null
+          listing_id: string | null
+          provider_id: string | null
+          listing_status: Database["public"]["Enums"]["listing_status"] | null
+          listing_title: string | null
+          offer_type: Database["public"]["Enums"]["listing_offer_type"] | null
+          available_from: string | null
+          available_until: string | null
+          side: string | null
+        }[]
+      }
+      exchange_create_request: {
+        Args: {
+          p_listing: string
+          p_message?: string
+        }
+        Returns: string
+      }
+      exchange_decline_request: {
+        Args: {
+          p_request: string
+        }
+        Returns: undefined
+      }
+      exchange_propose_pickup: {
+        Args: {
+          p_request: string
+          p_at: string
+        }
+        Returns: undefined
+      }
+      exchange_send_message: {
+        Args: {
+          p_request: string
+          p_body: string
+        }
+        Returns: string
+      }
+      exchange_withdraw_request: {
+        Args: {
+          p_request: string
+        }
+        Returns: undefined
+      }
+      expire_listings: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       get_listing_detail: {
         Args: {
           p_listing_id: string
@@ -1045,6 +1161,12 @@ export type Database = {
         }
         Returns: number
       }
+      mark_notifications_dispatched: {
+        Args: {
+          p_ids: unknown
+        }
+        Returns: number
+      }
       my_interests: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1067,6 +1189,83 @@ export type Database = {
           label: string | null
         }[]
       }
+      my_requests: {
+        Args: {
+          p_side?: string
+          p_request?: string
+        }
+        Returns: {
+          request_id: string | null
+          side: string | null
+          request_status: Database["public"]["Enums"]["request_status"] | null
+          message: string | null
+          created_at: string | null
+          decided_at: string | null
+          listing_id: string | null
+          listing_title: string | null
+          waste_type: Database["public"]["Enums"]["waste_type"] | null
+          quantity_value: number | null
+          quantity_unit: Database["public"]["Enums"]["quantity_unit"] | null
+          offer_type: Database["public"]["Enums"]["listing_offer_type"] | null
+          price_amount: number | null
+          currency: string | null
+          pickup_area_label: string | null
+          listing_status: Database["public"]["Enums"]["listing_status"] | null
+          available_from: string | null
+          available_until: string | null
+          cover_photo_path: string | null
+          counterpart_id: string | null
+          counterpart_name: string | null
+          counterpart_phone: string | null
+          counterpart_verified: boolean | null
+          pickup_status: Database["public"]["Enums"]["pickup_status"] | null
+          pickup_at: string | null
+          pickup_proposed_by: string | null
+          provider_confirmed: boolean | null
+          taker_confirmed: boolean | null
+          completed_at: string | null
+          paid: boolean | null
+          unread_messages: number | null
+        }[]
+      }
+      notify_listing_published: {
+        Args: {
+          p_listing: string
+        }
+        Returns: number
+      }
+      payment_record_result: {
+        Args: {
+          p_transaction: string
+          p_status: Database["public"]["Enums"]["payment_status"]
+          p_provider_ref: string
+        }
+        Returns: string
+      }
+      payment_start: {
+        Args: {
+          p_request: string
+          p_provider?: string
+        }
+        Returns: string
+      }
+      pending_notification_dispatch: {
+        Args: {
+          p_limit?: number
+        }
+        Returns: {
+          id: string | null
+          user_id: string | null
+          type: string | null
+          params: Json | null
+          link_url: string | null
+          created_at: string | null
+          email: string | null
+          phone: string | null
+          locale: string | null
+          channels: unknown | null
+        }[]
+      }
       price_reference: {
         Args: {
           p_waste_type: Database["public"]["Enums"]["waste_type"]
@@ -1083,6 +1282,36 @@ export type Database = {
           kg_diverted: number | null
           active_listings: number | null
           completed_exchanges: number | null
+        }[]
+      }
+      quantity_to_kg: {
+        Args: {
+          p_value: number
+          p_unit: Database["public"]["Enums"]["quantity_unit"]
+          p_type: Database["public"]["Enums"]["waste_type"]
+        }
+        Returns: number
+      }
+      receipt_for_request: {
+        Args: {
+          p_request: string
+        }
+        Returns: {
+          receipt_number: string | null
+          paid_at: string | null
+          amount: number | null
+          currency: string | null
+          status: Database["public"]["Enums"]["payment_status"] | null
+          provider: string | null
+          provider_ref: string | null
+          listing_title: string | null
+          waste_type: Database["public"]["Enums"]["waste_type"] | null
+          quantity_value: number | null
+          quantity_unit: Database["public"]["Enums"]["quantity_unit"] | null
+          payer_name: string | null
+          payer_location: string | null
+          payee_name: string | null
+          payee_location: string | null
         }[]
       }
       search_listings: {
@@ -1122,11 +1351,19 @@ export type Database = {
           total_count: number | null
         }[]
       }
+      send_pickup_reminders: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       snap_point: {
         Args: {
           p: unknown
         }
         Returns: unknown
+      }
+      withdraw_my_pending_requests: {
+        Args: Record<PropertyKey, never>
+        Returns: number
       }
     }
     Enums: {

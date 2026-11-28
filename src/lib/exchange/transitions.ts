@@ -92,3 +92,93 @@ function assertWindow(from: Date, until: Date, now: Date, action: string, status
     throw new InvalidTransitionError("listing", status, action, "window_passed");
   }
 }
+
+// ===========================================================================
+// Requests and pickups (milestone 6). The database functions in
+// supabase/migrations/013_exchange.sql enforce the same rules atomically;
+// these mirror them so the UI only offers valid actions, and so each guard is
+// unit-tested (tests/transitions.test.ts).
+//
+//   request: pending ──accept──▶ accepted ──(pickup flow)──▶ completed
+//               │ └──decline──▶ declined        │
+//               └──withdraw──▶ withdrawn        └──cancel──▶ cancelled
+//
+//   pickup:  proposed ──confirm (other side)──▶ confirmed ──both confirm handover──▶ completed
+//              ▲  │                               │
+//              │  └────────── propose again ──────┴──▶ rescheduled ──confirm──▶ confirmed
+//              └── propose again ── cancelled ◀── cancel
+// ===========================================================================
+
+export type RequestStatus = "pending" | "accepted" | "declined" | "cancelled" | "withdrawn";
+export type PickupStatus = "proposed" | "confirmed" | "rescheduled" | "completed" | "cancelled";
+export type Side = "provider" | "taker";
+
+export type RequestAction = "accept" | "decline" | "withdraw" | "cancel";
+export type PickupAction = "propose" | "reschedule" | "confirmTime" | "cancelPickup" | "confirmHandover" | "pay";
+
+export type ExchangeState = {
+  side: Side;
+  requestStatus: RequestStatus;
+  listingStatus: ListingStatus;
+  forSale: boolean;
+  paid: boolean;
+  pickup: {
+    status: PickupStatus;
+    proposedByMe: boolean;
+    scheduledAt: Date;
+    myHandoverConfirmed: boolean;
+  } | null;
+  availableUntil: Date;
+  now?: Date;
+};
+
+/** Is the exchange finished (handover confirmed by both)? */
+export function isCompleted(s: ExchangeState): boolean {
+  return s.pickup?.status === "completed";
+}
+
+/** Request-level actions available to this side. */
+export function requestActions(s: ExchangeState): RequestAction[] {
+  if (s.requestStatus === "pending") {
+    if (s.side === "taker") return ["withdraw"];
+    const now = s.now ?? new Date();
+    return s.listingStatus === "available" && s.availableUntil > now ? ["accept", "decline"] : ["decline"];
+  }
+  if (s.requestStatus === "accepted" && !isCompleted(s)) return ["cancel"];
+  return [];
+}
+
+/** Pickup / handover / payment actions available to this side. */
+export function pickupActions(s: ExchangeState): PickupAction[] {
+  if (s.requestStatus !== "accepted" || isCompleted(s)) return [];
+  const actions: PickupAction[] = [];
+  if (s.forSale && !s.paid && s.side === "taker") actions.push("pay");
+  const p = s.pickup;
+  if (!p || p.status === "cancelled") {
+    actions.push("propose");
+    return actions;
+  }
+  if ((p.status === "proposed" || p.status === "rescheduled") && !p.proposedByMe) actions.push("confirmTime");
+  actions.push("reschedule", "cancelPickup");
+  if (p.status === "confirmed" && !p.myHandoverConfirmed && (!s.forSale || s.paid)) actions.push("confirmHandover");
+  return actions;
+}
+
+function deny(machine: "request" | "pickup", from: string, action: string): never {
+  throw new InvalidTransitionError(machine, from, action, "not_allowed");
+}
+
+/** Throw unless `action` is valid for this side in this state. */
+export function assertRequestAction(action: RequestAction, s: ExchangeState): void {
+  if (!requestActions(s).includes(action)) deny("request", s.requestStatus, action);
+}
+
+export function assertPickupAction(action: PickupAction, s: ExchangeState): void {
+  if (!pickupActions(s).includes(action)) deny("pickup", s.pickup?.status ?? "none", action);
+}
+
+/** A proposed pickup time must be in the future and inside the availability window (FR-6.1). */
+export function assertPickupTime(at: Date, window: { from: Date; until: Date }, now: Date = new Date()): void {
+  if (at.getTime() <= now.getTime()) throw new InvalidTransitionError("pickup", "time", "propose", "window_passed");
+  if (at < window.from || at > window.until) throw new InvalidTransitionError("pickup", "time", "propose", "window_invalid");
+}

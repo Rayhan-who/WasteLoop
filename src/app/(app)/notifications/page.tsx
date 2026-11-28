@@ -1,30 +1,50 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { BellOff } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { PageBanner } from "@/components/app-shell/page-banner";
+import { NotificationList, type RenderedNotification } from "@/components/notifications/notification-list";
 import { isLinkReady } from "@/lib/nav";
+import { renderNotification } from "@/lib/notifications/render";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
-import { cn } from "@/lib/utils";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("nav"))("notifications") };
 }
 
-/**
- * In-app notifications inbox, newest first (FR-9.x). Milestone 9 adds live
- * updates, mark-as-read and per-channel preferences.
- */
+/** FR-9.1 in-app notifications, newest first, rendered in the reader's language. */
 export default async function NotificationsPage() {
-  const [t, format, user, supabase] = await Promise.all([getTranslations("notifications"), getFormatter(), getCurrentUser(), createClient()]);
+  const [t, tAll, tStreams, format, user, supabase] = await Promise.all([
+    getTranslations("notifications"),
+    getTranslations(),
+    getTranslations("streams"),
+    getFormatter(),
+    getCurrentUser(),
+    createClient(),
+  ]);
   const { data } = await supabase
     .from("notifications")
-    .select("id, title, body, link_url, read_at, created_at")
+    .select("id, type, title, body, params, link_url, read_at, created_at")
     .eq("user_id", user?.id ?? "")
     .order("created_at", { ascending: false })
-    .limit(50);
-  const items = data ?? [];
+    .limit(100);
   const now = new Date();
+
+  const items: RenderedNotification[] = (data ?? []).map((n) => {
+    const { title, body } = renderNotification(
+      tAll as unknown as Parameters<typeof renderNotification>[0],
+      n,
+      (iso) => format.dateTime(new Date(iso), { dateStyle: "medium", timeStyle: "short" }),
+      (s) => (tStreams.has(s as "edible_food") ? tStreams(s as "edible_food") : s),
+    );
+    return {
+      id: n.id,
+      title,
+      body,
+      href: n.link_url && isLinkReady(n.link_url) ? n.link_url : null,
+      unread: !n.read_at,
+      when: format.relativeTime(new Date(n.created_at), now),
+    };
+  });
 
   return (
     <>
@@ -36,37 +56,7 @@ export default async function NotificationsPage() {
             <p className="text-wl-ink-soft">{t("empty")}</p>
           </div>
         ) : (
-          <ul className="divide-y divide-wl-border overflow-hidden rounded-2xl border border-wl-border bg-wl-surface">
-            {items.map((n) => {
-              const body = (
-                <div className="flex gap-3 p-4">
-                  <span
-                    aria-hidden
-                    className={cn("mt-2 size-2.5 shrink-0 rounded-full", n.read_at ? "bg-transparent" : "bg-wl-danger")}
-                  />
-                  <div className="min-w-0 flex-1">
-                    <p className={cn("text-wl-ink", !n.read_at && "font-medium")}>
-                      {!n.read_at ? <span className="sr-only">{t("unread")} </span> : null}
-                      {n.title}
-                    </p>
-                    {n.body ? <p className="text-sm text-wl-ink-soft">{n.body}</p> : null}
-                    <p className="mt-1 text-xs text-wl-ink-muted">{format.relativeTime(new Date(n.created_at), now)}</p>
-                  </div>
-                </div>
-              );
-              return (
-                <li key={n.id}>
-                  {n.link_url && isLinkReady(n.link_url) ? (
-                    <Link href={n.link_url} className="block hover:bg-wl-chrome-soft">
-                      {body}
-                    </Link>
-                  ) : (
-                    body
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+          <NotificationList items={items} />
         )}
       </div>
     </>

@@ -110,11 +110,24 @@
     "notAllowed": "You are not allowed to do that.",
     "generic": "Something went wrong. Please try again.",
     "notProvider": "Only providers can post listings. Add the Provider role in Settings.",
-    "notFound": "We could not find that listing.",
+    "notFound": "We couldn't find that. It may have been removed.",
     "listingLocked": "This listing can't be changed in its current state.",
     "hasRequests": "This listing has requests, so it can't be deleted. Pause it instead.",
     "windowPassed": "The availability window has ended. Edit the listing and set new times first.",
-    "uploadFailed": "The photos could not be saved. Please try again."
+    "uploadFailed": "The photos could not be saved. Please try again.",
+    "notTaker": "Only takers can request listings. Add the Taker role in Settings.",
+    "ownListing": "You can't request your own listing.",
+    "notAvailable": "This listing is no longer available.",
+    "alreadyRequested": "You have already requested this listing.",
+    "timePast": "Choose a time in the future.",
+    "outsideWindow": "Choose a time inside the listing's collection window.",
+    "ownProposal": "Wait for the other person to confirm the time you proposed.",
+    "pickupNotConfirmed": "Agree a pickup time before confirming the handover.",
+    "paymentRequired": "This listing is for sale. It must be paid for before the handover.",
+    "alreadyCompleted": "This exchange is already complete.",
+    "notForSale": "This listing is free, so there is nothing to pay.",
+    "alreadyPaid": "This exchange has already been paid for.",
+    "paymentFailed": "The payment did not go through. You have not been charged."
   },
   "roleDescriptions": {
     "provider": "I have surplus food or waste to give away or sell",
@@ -340,6 +353,72 @@
       "save": "Save my area",
       "saved": "Your area has been saved.",
       "saveFailed": "Could not save your area. Please try again."
+    },
+    "notifications": {
+      "title": "Notifications",
+      "description": "Choose how we tell you about each kind of event.",
+      "caption": "Notification channels by event type",
+      "what": "Event",
+      "channels": {
+        "in_app": "In app",
+        "email": "E-mail",
+        "sms": "SMS"
+      },
+      "groups": {
+        "listings": {
+          "title": "Listings",
+          "hint": "New matches for your interests, expired and removed listings"
+        },
+        "requests": {
+          "title": "Requests",
+          "hint": "New, accepted, declined and cancelled requests"
+        },
+        "messages": {
+          "title": "Messages",
+          "hint": "New chat messages"
+        },
+        "pickups": {
+          "title": "Pickups",
+          "hint": "Pickup times, reminders and handovers"
+        },
+        "payments": {
+          "title": "Payments",
+          "hint": "Payments sent and received"
+        },
+        "reviews": {
+          "title": "Reviews",
+          "hint": "When someone reviews you"
+        },
+        "account": {
+          "title": "Account",
+          "hint": "Verification and account notices"
+        }
+      },
+      "save": "Save notification settings",
+      "saved": "Notification settings saved.",
+      "saveFailed": "Could not save. Please try again.",
+      "smsNeedsPhone": "Add a phone number in your profile to turn on SMS.",
+      "deliveryNote": "E-mail and SMS are sent at most once an hour, in your chosen language."
+    },
+    "verification": {
+      "title": "Organisation verification",
+      "description": "Verified organisations show a badge on their listings and profile.",
+      "legalName": "Registered organisation name",
+      "registrationNumber": "Registration or trade licence number",
+      "document": "Supporting document",
+      "chooseDocument": "Choose document",
+      "replaceDocument": "Replace document",
+      "documentOnFile": "A document is on file.",
+      "noDocument": "No document chosen.",
+      "fileRules": "PDF, JPG or PNG, up to 10 MB. Only administrators can see it.",
+      "uploading": "Uploading…",
+      "uploadFailed": "The document could not be uploaded. Please try again.",
+      "submit": "Submit for verification",
+      "update": "Update and resubmit",
+      "updateApproved": "Changing these details sends your organisation for review again.",
+      "submitted": "Submitted. An administrator will review it soon.",
+      "approvedHint": "Your organisation is verified.",
+      "reviewerNote": "Note from the reviewer"
     }
   },
   "market": {
@@ -434,12 +513,17 @@
       "use_soon": "Best collected soon.",
       "check_carefully": "Check carefully before collecting."
     },
-    "distance": "{km} km"
+    "distance": "{km} km",
+    "viewMyRequest": "View my request",
+    "notAvailableNow": "This listing isn't taking requests right now.",
+    "takersOnly": "Only takers can request listings.",
+    "addTakerRole": "Add the Taker role"
   },
   "notifications": {
     "title": "Alerts",
     "empty": "No alerts yet. We'll let you know when something happens with your listings or requests.",
-    "unread": "Unread:"
+    "unread": "Unread:",
+    "markAllRead": "Mark all as read"
   },
   "listingForm": {
     "newEyebrow": "Post surplus",
@@ -625,5 +709,441 @@
     "radius": "How far can you travel?",
     "radiusValue": "{km} km",
     "centre": "Around this place"
+  },
+  "requestStatus": {
+    "pending": "Waiting for reply",
+    "accepted": "Accepted",
+    "declined": "Declined",
+    "cancelled": "Cancelled",
+    "withdrawn": "Withdrawn",
+    "completed": "Completed"
+  },
+  "verificationStatus": {
+    "unsubmitted": "Not submitted",
+    "pending": "Under review",
+    "approved": "Verified",
+    "rejected": "Rejected",
+    "more_info": "More information needed"
+  },
+  "suspended": {
+    "title": "Your account is suspended",
+    "body": "An administrator has suspended this account, so you can't use WasteLoop right now. We've sent you a notification with the reason. Contact support if you think this is a mistake.",
+    "signOut": "Sign out"
+  },
+  "requests": {
+    "title": "Requests",
+    "subtitle": "Requests for your listings, and the listings you've asked for.",
+    "tabsLabel": "Request type",
+    "tabs": {
+      "incoming": "For my listings",
+      "outgoing": "I requested"
+    },
+    "empty": {
+      "incoming": "No requests for your listings yet",
+      "outgoing": "You haven't requested anything yet"
+    },
+    "emptyHint": {
+      "incoming": "When someone asks for one of your listings, it appears here for you to accept or decline.",
+      "outgoing": "Find surplus in the marketplace and send a request. You'll see the reply here."
+    },
+    "emptyCta": {
+      "incoming": "Post surplus",
+      "outgoing": "Browse the marketplace"
+    },
+    "unread": "{count, plural, one {# new message} other {# new messages}}",
+    "from": "From {name}",
+    "to": "To {name}",
+    "pickupAt": "Pickup {at}",
+    "pickupProposed": "Proposed pickup {at}"
+  },
+  "exchange": {
+    "title": "Exchange",
+    "back": "Back to requests",
+    "with": "With {name}",
+    "provider": "Provider",
+    "taker": "Taker",
+    "requestedOn": "Requested on {date}",
+    "viewListing": "View listing",
+    "yourMessage": "Your message",
+    "theirMessage": "Message from {name}",
+    "pendingProvider": "Accept to share the exact address and open the chat. Declining lets them know straight away.",
+    "pendingTaker": "Waiting for the provider to reply. You'll get a notification when they do.",
+    "exactAddress": "Exact pickup address",
+    "openMap": "Open in map",
+    "addressAfterAccept": "The exact address is shared once the request is accepted.",
+    "chatAfterAccept": "Chat opens once the request is accepted.",
+    "reviewed": "Thanks, your review has been posted.",
+    "request": {
+      "button": "Request this",
+      "title": "Request “{listing}”",
+      "body": "The provider will see your name, rating and message. The exact address is shared only if they accept.",
+      "message": "Message (optional)",
+      "placeholder": "When could you collect? Anything they should know?",
+      "send": "Send request"
+    },
+    "actions": {
+      "accept": "Accept",
+      "accepted": "Request accepted. The listing is now reserved for them.",
+      "decline": "Decline",
+      "declined": "Request declined.",
+      "withdraw": "Withdraw request",
+      "withdrawn": "Request withdrawn.",
+      "cancel": "Cancel exchange",
+      "cancelTitle": "Cancel this exchange?",
+      "cancelBody": "The other person is notified. The listing goes back on the marketplace if its window is still open, and any payment is refunded.",
+      "cancelConfirm": "Cancel exchange",
+      "cancelled": "Exchange cancelled.",
+      "reason": "Reason (optional)"
+    },
+    "steps": {
+      "label": "Exchange progress",
+      "requested": "Requested",
+      "accepted": "Accepted",
+      "scheduled": "Time agreed",
+      "handedOver": "Handed over",
+      "stopped": {
+        "declined": "The provider declined this request.",
+        "cancelled": "This exchange was cancelled.",
+        "withdrawn": "This request was withdrawn."
+      }
+    },
+    "pickup": {
+      "title": "Pickup",
+      "none": "No pickup time yet. Propose one below.",
+      "wasCancelled": "The pickup time was cancelled. Propose a new one below.",
+      "proposed": "Proposed: {at}",
+      "agreed": "Agreed: {at}",
+      "waitingForThem": "Waiting for the other person to confirm.",
+      "theyProposed": "They proposed this time. Confirm it, or suggest another.",
+      "confirmTime": "Confirm this time",
+      "cancelTime": "Cancel pickup time",
+      "chooseTime": "Pickup date and time",
+      "propose": "Propose time",
+      "reschedule": "Suggest a different time",
+      "sendNewTime": "Send new time",
+      "windowHint": "Times are in Bangladesh time and must be inside the listing's collection window.",
+      "proposedToast": "Pickup time sent.",
+      "confirmedToast": "Pickup time confirmed.",
+      "cancelledToast": "Pickup time cancelled.",
+      "handoverTitle": "Handover",
+      "confirmHandover": "Confirm handover",
+      "handoverToast": "Handover confirmed.",
+      "youConfirmed": "You confirmed the handover",
+      "youNotYet": "You haven't confirmed yet",
+      "theyConfirmed": "They confirmed the handover",
+      "theyNotYet": "They haven't confirmed yet",
+      "payFirst": "Pay for this listing before confirming the handover.",
+      "foodSafety": "Check the food in person before you take it. WasteLoop does not certify food safety.",
+      "completed": "Completed on {at}"
+    },
+    "chat": {
+      "title": "Chat with {name}",
+      "log": "Messages",
+      "empty": "No messages yet. Say hello and agree the details.",
+      "you": "You",
+      "placeholder": "Write a message",
+      "send": "Send",
+      "closed": "This chat is closed."
+    },
+    "payment": {
+      "title": "Payment",
+      "pay": "Pay {price}",
+      "payBeforeHandover": "This listing is for sale. Pay before the handover; the money is held for the provider.",
+      "waitingForPayment": "Waiting for the taker to pay.",
+      "paidByYou": "You have paid.",
+      "paidToYou": "The taker has paid.",
+      "receipt": "View receipt",
+      "disclaimer": "Demo payments: no real money moves.",
+      "success": "Payment received. Thank you!",
+      "failedNotice": "The payment did not go through. You have not been charged; you can try again."
+    },
+    "review": {
+      "title": "Review {name}",
+      "rating": "Rating",
+      "stars": "{count, plural, one {# star} other {# stars}}",
+      "comment": "Comment (optional)",
+      "submit": "Post review",
+      "thanks": "Thanks for your review."
+    },
+    "eyebrowProvider": "Request for your listing",
+    "eyebrowTaker": "Your request"
+  },
+  "receipt": {
+    "title": "Receipt",
+    "subtitle": "WasteLoop payment receipt",
+    "back": "Back to exchange",
+    "print": "Print or save as PDF",
+    "date": "Date",
+    "item": "Item",
+    "quantity": "Quantity",
+    "paidBy": "Paid by",
+    "paidTo": "Paid to",
+    "method": "Method",
+    "mockMethod": "Demo gateway (no real money)",
+    "amount": "Amount",
+    "total": "Total",
+    "refunded": "Refunded",
+    "disclaimer": "This receipt confirms a payment recorded on WasteLoop. It is not a tax invoice."
+  },
+  "mockGateway": {
+    "title": "Demo checkout",
+    "notice": "This is a simulated payment gateway for testing. No money is taken.",
+    "for": "{listing}, paying {name}",
+    "payNow": "Pay {price}",
+    "simulateFailure": "Simulate a failed payment"
+  },
+  "profile": {
+    "verified": "Verified organisation",
+    "memberSince": "Member since {date}",
+    "reviews": "Reviews",
+    "reviewCount": "{count, plural, one {# review} other {# reviews}}",
+    "stars": "{count, plural, one {# star} other {# stars}}",
+    "noReviews": "No reviews",
+    "noReviewsYet": "No reviews yet.",
+    "listings": "Available listings",
+    "formerMember": "Former member"
+  },
+  "report": {
+    "reportListing": "Report listing",
+    "reportUser": "Report user",
+    "body": "Reports go to the WasteLoop moderators. The person you report is not told who reported them.",
+    "reason": "Reason",
+    "detail": "Details (optional)",
+    "submit": "Send report",
+    "thanks": "Thanks. A moderator will look at your report.",
+    "reasons": {
+      "spam": "Spam or advertising",
+      "unsafe_food": "Unsafe or spoiled food",
+      "misleading": "Misleading description",
+      "harassment": "Harassment or abuse",
+      "prohibited_item": "Prohibited item",
+      "other": "Something else"
+    }
+  },
+  "notificationTypes": {
+    "request_new": {
+      "title": "New request for {listing}",
+      "body": "{name} would like to collect it."
+    },
+    "request_accepted": {
+      "title": "Request accepted: {listing}",
+      "body": "{name} accepted. The exact address and chat are now open."
+    },
+    "request_declined": {
+      "title": "Request declined: {listing}",
+      "body": "{name} can't offer it to you this time."
+    },
+    "request_withdrawn": {
+      "title": "Request withdrawn: {listing}",
+      "body": "{name} withdrew their request."
+    },
+    "request_reserved_elsewhere": {
+      "title": "{listing} was reserved",
+      "body": "The provider accepted another request. Have a look for similar listings."
+    },
+    "exchange_cancelled": {
+      "title": "Exchange cancelled: {listing}",
+      "body": "{name} cancelled. {reason}"
+    },
+    "message_new": {
+      "title": "Message from {name}",
+      "body": "{preview}"
+    },
+    "pickup_proposed": {
+      "title": "Pickup time proposed: {listing}",
+      "body": "{name} suggested {at}."
+    },
+    "pickup_rescheduled": {
+      "title": "Pickup rescheduled: {listing}",
+      "body": "{name} suggested a new time: {at}."
+    },
+    "pickup_confirmed": {
+      "title": "Pickup confirmed: {listing}",
+      "body": "{name} confirmed {at}."
+    },
+    "pickup_cancelled": {
+      "title": "Pickup time cancelled: {listing}",
+      "body": "{name} cancelled the pickup time. {reason}"
+    },
+    "pickup_reminder": {
+      "title": "Pickup in {hours, plural, one {# hour} other {# hours}}: {listing}",
+      "body": "Collection is at {at}."
+    },
+    "handover_confirmed": {
+      "title": "Handover confirmed: {listing}",
+      "body": "{name} confirmed the handover. Confirm on your side to complete it."
+    },
+    "exchange_completed": {
+      "title": "Exchange completed: {listing}",
+      "body": "{kg} kg kept out of landfill. Thank you!"
+    },
+    "payment_received": {
+      "title": "Payment received: {listing}",
+      "body": "{name} paid {amount}."
+    },
+    "payment_paid": {
+      "title": "Payment confirmed: {listing}",
+      "body": "You paid {amount}. Your receipt is ready."
+    },
+    "review_new": {
+      "title": "New review from {name}",
+      "body": "{rating, plural, one {# star} other {# stars}}"
+    },
+    "listing_match": {
+      "title": "New listing near you: {listing}",
+      "body": "{stream} from {name} matches your saved interests."
+    },
+    "listing_expired": {
+      "title": "Listing expired: {listing}",
+      "body": "Its collection window has ended. Edit it to set new times."
+    },
+    "listing_removed": {
+      "title": "Listing removed: {listing}",
+      "body": "A moderator removed it. Reason: {reason}"
+    },
+    "verification_approved": {
+      "title": "{name} is verified",
+      "body": "Your organisation now shows the verified badge."
+    },
+    "verification_rejected": {
+      "title": "Verification not approved",
+      "body": "{note}"
+    },
+    "verification_more_info": {
+      "title": "More information needed for {name}",
+      "body": "{note}"
+    },
+    "account_suspended": {
+      "title": "Your account has been suspended",
+      "body": "Reason: {reason}"
+    }
+  },
+  "impact": {
+    "eyebrow": "Your impact",
+    "title": "Impact",
+    "subtitle": "Waste kept out of landfill through your completed exchanges.",
+    "emptyTitle": "No completed exchanges yet",
+    "emptyBody": "When a pickup is completed, the weight is counted here for both sides.",
+    "emptyCta": "Browse the marketplace",
+    "totalsLabel": "Totals",
+    "total": "Total diverted",
+    "given": "Given away",
+    "collected": "Collected",
+    "kg": "{kg} kg",
+    "meals": "{count, plural, one {≈ # meal of edible food} other {≈ {formatted} meals of edible food}}",
+    "byStream": "By waste stream",
+    "byMonth": "By month",
+    "community": "Across the whole WasteLoop community",
+    "howCalculated": "How is this calculated?",
+    "howBody": "Each completed pickup counts once for the provider and once for the taker. Quantities are converted to kilograms with the rules below; one meal is 0.4 kg of edible food.",
+    "unit": "Unit",
+    "rule": "Counted as",
+    "units": {
+      "kg": "Kilograms",
+      "litre": "Litres",
+      "item": "Items",
+      "bag": "Bags"
+    },
+    "rules": {
+      "kg": "As entered",
+      "litre": "0.92 kg per litre of cooking oil, otherwise 1 kg",
+      "item": "0.4 kg edible food, 0.05 kg plastic, otherwise 0.5 kg",
+      "bag": "2 kg plastic, otherwise 5 kg"
+    }
+  },
+  "admin": {
+    "eyebrow": "Administration",
+    "title": "Admin",
+    "done": "Done.",
+    "note": "Note",
+    "tabs": {
+      "label": "Admin sections",
+      "overview": "Overview",
+      "verifications": "Verifications",
+      "listings": "Listings",
+      "users": "Users",
+      "reports": "Reports",
+      "audit": "Audit log"
+    },
+    "overview": {
+      "users": "Users",
+      "suspended": "Suspended",
+      "liveListings": "Live listings",
+      "reserved": "Reserved",
+      "completed": "Completed pickups",
+      "kg": "kg diverted",
+      "openReports": "Open reports",
+      "pendingVerifications": "Verifications waiting",
+      "removalRequests": "Data removal requests",
+      "anomalies": "{count, plural, one {# item flagged} other {# items flagged}} by anomaly detection."
+    },
+    "verifications": {
+      "waiting": "Waiting",
+      "all": "All",
+      "empty": "Nothing waiting for review.",
+      "registration": "Registration no.",
+      "submitted": "submitted {date}",
+      "viewDocument": "View document",
+      "noDocument": "No document uploaded",
+      "approve": "Approve",
+      "approveTitle": "Approve {name}?",
+      "moreInfo": "Ask for more info",
+      "moreInfoTitle": "Ask for more information",
+      "reject": "Reject",
+      "rejectTitle": "Reject verification",
+      "noteRequired": "The organisation sees this note, so explain what they need to do."
+    },
+    "listings": {
+      "search": "Search titles",
+      "status": "Status",
+      "anyStatus": "Any status",
+      "apply": "Search",
+      "remove": "Remove",
+      "removeTitle": "Remove “{title}”?",
+      "removeBody": "The listing disappears from the marketplace and the provider is told why.",
+      "removeReservedBody": "This listing is reserved. Removing it also cancels the exchange and refunds any payment."
+    },
+    "users": {
+      "search": "Search name, organisation or e-mail",
+      "apply": "Search",
+      "joined": "Joined {date}",
+      "suspendedBadge": "Suspended",
+      "deactivatedBadge": "Deactivated",
+      "suspend": "Suspend",
+      "suspendTitle": "Suspend {name}?",
+      "suspendBody": "They are signed out of every action, their listings are hidden, and they see the reason you give.",
+      "unsuspend": "Reinstate",
+      "unsuspendTitle": "Reinstate this account?",
+      "removalsTitle": "Data removal requests",
+      "removalsEmpty": "No open requests.",
+      "erase": "Erase data",
+      "eraseTitle": "Erase this user's data?",
+      "eraseBody": "Their account and personal data are deleted. This cannot be undone. The request is kept as the record of compliance."
+    },
+    "reports": {
+      "empty": "No reports.",
+      "status": {
+        "open": "Open",
+        "actioned": "Actioned",
+        "dismissed": "Dismissed"
+      },
+      "listing": "Listing",
+      "user": "User",
+      "open": "Open",
+      "by": "reported by {name}",
+      "removeListing": "Remove listing",
+      "suspendUser": "Suspend user",
+      "markActioned": "Mark as actioned",
+      "dismiss": "Dismiss"
+    },
+    "audit": {
+      "note": "Every admin action is recorded here and can't be edited or deleted.",
+      "caption": "Admin audit log",
+      "when": "When",
+      "who": "Who",
+      "action": "Action",
+      "target": "Target",
+      "detail": "Detail"
+    }
   }
 }

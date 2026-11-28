@@ -39,7 +39,7 @@ export function SidebarNav({ items, unread }: NavProps) {
   const nav = useNav(items);
 
   return (
-    <nav aria-label={tCommon("mainNavigation")} className="sticky top-16 hidden h-[calc(100dvh-4rem)] w-60 shrink-0 flex-col gap-1 border-r border-wl-border bg-wl-surface p-3 md:flex">
+    <nav aria-label={tCommon("mainNavigation")} className="sticky top-16 hidden h-[calc(100dvh-4rem)] w-60 shrink-0 flex-col gap-1 border-r border-wl-border bg-wl-surface p-3 md:flex print:hidden">
       {nav.map((item) => (
         <Link
           key={item.href}
@@ -70,7 +70,7 @@ export function BottomTabs({ items, unread }: NavProps) {
   return (
     <nav
       aria-label={tCommon("mainNavigation")}
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-wl-border bg-wl-surface pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-wl-border bg-wl-surface pb-[env(safe-area-inset-bottom)] md:hidden print:hidden"
     >
       <ul className="grid" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
         {tabs.map((item) => (

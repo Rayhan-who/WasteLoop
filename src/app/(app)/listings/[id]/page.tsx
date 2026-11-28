@@ -11,6 +11,10 @@ import { LISTING_STATUS_STYLES } from "@/lib/design/status";
 import type { ListingOfferType, ListingStatus, QuantityUnit, WasteType } from "@/lib/domain";
 import { canEditListing } from "@/lib/exchange/transitions";
 import { listingPhotoUrl } from "@/lib/listings/queries";
+import { getCurrentProfile } from "@/lib/profile";
+import { TAKER_ROLES } from "@/lib/domain";
+import { RequestButton } from "@/components/exchange/request-button";
+import { ReportButton } from "@/components/trust/report-button";
 import { freshnessIndicator } from "@/lib/ml";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
@@ -38,10 +42,13 @@ export default async function ListingDetailPage({ params }: { params: Promise<Pa
   if (!listing || !listing.id) notFound();
 
   const supabase = await createClient();
-  const [t, tStatus, format, photos, provider] = await Promise.all([
+  const [t, tStatus, format, profile, myRequest, photos, provider] = await Promise.all([
     getTranslations("listing"),
     getTranslations("listingStatus"),
     getFormatter(),
+    getCurrentProfile(),
+    // The viewer's own open request on this listing, if any (RLS: takers see their own requests).
+    supabase.from("requests").select("id, status").eq("listing_id", listing.id).in("status", ["pending", "accepted"]).maybeSingle(),
     supabase.from("listing_photos").select("storage_path").eq("listing_id", listing.id).order("sort_order"),
     supabase
       .from("profiles_public")
@@ -87,6 +94,7 @@ export default async function ListingDetailPage({ params }: { params: Promise<Pa
 
           <h1 className="text-2xl font-medium tracking-tight md:text-3xl">{listing.title}</h1>
           {listing.description ? <p className="leading-relaxed whitespace-pre-line text-wl-ink-soft">{listing.description}</p> : null}
+          {listing.viewer_relation !== "owner" ? <ReportButton targetType="listing" targetId={listing.id} /> : null}
 
           {type === "edible_food" ? (
             <p role="note" className="flex gap-3 rounded-2xl border border-wl-pending/30 bg-wl-pending-tint p-4 text-sm text-wl-pending-text">
@@ -170,17 +178,31 @@ export default async function ListingDetailPage({ params }: { params: Promise<Pa
               </div>
             ) : (
               <div className="space-y-2">
-                <Button size="lg" className="h-12 w-full rounded-full" disabled>
-                  {t("request")}
-                </Button>
-                <p className="text-center text-xs text-wl-ink-muted">{t("requestSoon")}</p>
+                {myRequest.data ? (
+                  <Button asChild size="lg" className="h-12 w-full rounded-full">
+                    <Link href={`/requests/${myRequest.data.id}`}>{t("viewMyRequest")}</Link>
+                  </Button>
+                ) : status !== "available" ? (
+                  <p className="rounded-xl bg-wl-pending-tint p-3 text-center text-sm text-wl-pending-text">{t("notAvailableNow")}</p>
+                ) : profile && profile.roles.some((r) => (TAKER_ROLES as readonly string[]).includes(r)) ? (
+                  <RequestButton listingId={listing.id} listingTitle={listing.title ?? ""} />
+                ) : (
+                  <p className="rounded-xl bg-wl-chrome-soft p-3 text-center text-sm">
+                    {t("takersOnly")}{" "}
+                    <Link href="/settings#settings-roles" className="underline underline-offset-4">
+                      {t("addTakerRole")}
+                    </Link>
+                  </p>
+                )}
               </div>
             )}
           </div>
 
           <div className="space-y-2 rounded-2xl border border-wl-border bg-wl-surface p-5">
             <p className="text-xs tracking-wide text-wl-ink-muted uppercase">{t("postedBy")}</p>
-            <ProviderName name={providerName} verified={listing.provider_verified ?? false} className="text-base font-medium" />
+            <Link href={`/users/${listing.provider_id}`} className="hover:underline">
+              <ProviderName name={providerName} verified={listing.provider_verified ?? false} className="text-base font-medium" />
+            </Link>
             {provider.data?.general_location ? <p className="text-sm text-wl-ink-soft">{provider.data.general_location}</p> : null}
             {provider.data?.rating_count ? (
               <p className="flex items-center gap-1 text-sm">

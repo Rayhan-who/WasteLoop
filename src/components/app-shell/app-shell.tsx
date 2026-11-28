@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Bell, Settings } from "lucide-react";
+import { Settings } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { Logo } from "@/components/layout/logo";
@@ -9,6 +9,7 @@ import { navFor } from "@/lib/nav";
 import type { CurrentProfile } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
 import { BottomTabs, SidebarNav } from "./app-nav";
+import { NotificationBell } from "./notification-bell";
 
 /**
  * Signed-in layout, modelled on the mobile-app design: a white top bar with
@@ -38,17 +39,12 @@ export async function AppShell({ profile, children }: { profile: CurrentProfile;
       >
         {tCommon("skipToContent")}
       </a>
-      <header className="sticky top-0 z-40 h-16 border-b border-wl-border bg-wl-chrome">
+      <header className="sticky top-0 z-40 h-16 border-b border-wl-border bg-wl-chrome print:hidden">
         <div className="flex h-full items-center justify-between gap-3 px-4 md:px-6">
           <Logo href="/dashboard" />
           <div className="flex items-center gap-1">
             <LanguageSwitcher className="hidden sm:inline-flex" />
-            <Link href="/notifications" className={iconLink} aria-label={t("notificationsCount", { count: unread })}>
-              <Bell aria-hidden className="size-6" />
-              {unread > 0 ? (
-                <span aria-hidden className="absolute top-2 right-2 size-2.5 rounded-full bg-wl-danger ring-2 ring-wl-chrome" />
-              ) : null}
-            </Link>
+            <NotificationBell userId={profile.id} initial={unread} />
             <Link href="/settings" className={iconLink} aria-label={t("settings")}>
               <Settings aria-hidden className="size-6" />
             </Link>
@@ -62,7 +58,7 @@ export async function AppShell({ profile, children }: { profile: CurrentProfile;
       <div className="flex flex-1">
         <SidebarNav items={items} unread={unread} />
         {/* Bottom padding keeps content clear of the mobile tab bar. */}
-        <main id="main" tabIndex={-1} className="min-w-0 flex-1 pb-24 focus:outline-none md:pb-10">
+        <main id="main" tabIndex={-1} className="min-w-0 flex-1 pb-24 focus:outline-none md:pb-10 print:pb-0">
           {children}
         </main>
       </div>
