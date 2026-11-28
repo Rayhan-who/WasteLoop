@@ -23,6 +23,7 @@ const WL_CODES: Record<string, FormErrorCode> = {
   listing_locked: "listingLocked",
   not_for_sale: "notForSale",
   already_paid: "alreadyPaid",
+  insufficient_balance: "insufficientBalance",
   invalid: "validation",
 };
 

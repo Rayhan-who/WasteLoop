@@ -31,7 +31,8 @@
     "settings": "Settings",
     "notificationsCount": "{count, plural, =0 {Alerts} one {Alerts, # unread} other {Alerts, # unread}}",
     "myListings": "My listings",
-    "interests": "Interests"
+    "interests": "Interests",
+    "wallet": "Wallet"
   },
   "footer": {
     "copyright": "© {year} WasteLoop",
@@ -129,7 +130,8 @@
     "alreadyCompleted": "This exchange is already complete.",
     "notForSale": "This listing is free, so there is nothing to pay.",
     "alreadyPaid": "This exchange has already been paid for.",
-    "paymentFailed": "The payment did not go through. You have not been charged."
+    "paymentFailed": "The payment did not go through. You have not been charged.",
+    "insufficientBalance": "Your wallet balance is too low for this purchase."
   },
   "roleDescriptions": {
     "provider": "I have surplus food or waste to give away or sell",
@@ -970,10 +972,12 @@
   },
   "mockGateway": {
     "title": "Demo checkout",
-    "notice": "This is a simulated payment gateway for testing. No money is taken.",
+    "notice": "This is a simulated payment gateway for testing. No real money is taken: the amount moves between WasteLoop demo wallets.",
     "for": "{listing}, paying {name}",
     "payNow": "Pay {price}",
-    "simulateFailure": "Simulate a failed payment"
+    "simulateFailure": "Simulate a failed payment",
+    "fromWallet": "Paid from your WasteLoop wallet ({balance} available)",
+    "afterPayment": "Balance after paying: {after}"
   },
   "profile": {
     "verified": "Verified organisation",
@@ -1339,6 +1343,33 @@
       "action": "Action",
       "target": "Target",
       "detail": "Detail"
+    }
+  },
+  "wallet": {
+    "title": "WasteLoop Wallet",
+    "eyebrow": "Your money",
+    "subtitle": "Your balance and every payment in and out.",
+    "demo": "Demo balance",
+    "balance": "Available balance",
+    "addMoney": "Add money",
+    "withdraw": "Withdraw",
+    "soon": "Soon",
+    "soonLong": "Adding money and withdrawing are coming soon.",
+    "methodsSoon": "Coming soon: add money and withdraw with",
+    "methodsLabel": "Payment methods coming soon",
+    "bank": "Bank transfer",
+    "history": "Wallet history",
+    "activity": "Activity",
+    "receipt": "Receipt",
+    "empty": "No wallet activity yet.",
+    "demoNote": "Every member starts with ৳5,000 of demo credit to try buying and selling. Purchases on WasteLoop move this balance from the buyer to the seller, and refunds move it back. Real top-ups and withdrawals through bKash, SSLCommerz and bank transfer are coming soon.",
+    "kinds": {
+      "welcome_credit": "Welcome credit",
+      "payment_sent": "Payment for a listing",
+      "payment_received": "Payment received",
+      "refund_in": "Refund received",
+      "refund_out": "Refund sent",
+      "adjustment": "Adjustment"
     }
   }
 }

@@ -24,6 +24,7 @@ import { CountUp } from "@/components/motion/count-up";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal";
 import { MonthlyArea } from "@/components/dashboard/monthly-area";
 import { WasteDonut } from "@/components/dashboard/waste-donut";
+import { WalletCard } from "@/components/wallet/wallet-card";
 import { Notice } from "@/components/forms/form-alert";
 import { Button } from "@/components/ui/button";
 import { REQUEST_STATUS_STYLES } from "@/lib/design/status";
@@ -126,7 +127,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   ]);
   const isProvider = profile.roles.includes("provider");
 
-  const [activeListings, pendingIncoming, impact, exchanges, notifications, latest, community] = await Promise.all([
+  const [activeListings, pendingIncoming, impact, exchanges, notifications, latest, wallet, community] = await Promise.all([
     isProvider
       ? supabase.from("listings").select("id", { count: "exact", head: true }).eq("provider_id", profile.id).in("status", ["available", "reserved"])
       : null,
@@ -149,6 +150,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
       .order("created_at", { ascending: false })
       .limit(4),
     getLatestListings(4),
+    supabase.rpc("my_wallet_balance"),
     // Optional: omitted on failure (§4.3).
     supabase.rpc("public_impact_stats").then((r) => r.data?.[0] ?? null),
   ]);
@@ -354,6 +356,9 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
             </StaggerItem>
           </Stagger>
 
+          {/* Wallet: here on phones and tablets, in the side panel on wide screens. */}
+          <WalletCard balance={Number(wallet.data ?? 0)} idPrefix="wallet-main" className="xl:hidden" />
+
           <div className="grid gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
             <Card
               title={t("donut.title")}
@@ -493,124 +498,127 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
         </div>
 
         {/* ---- side panel ----------------------------------------------------- */}
-        <aside aria-label={t("rail.label")} className="space-y-6 rounded-3xl border border-wl-border bg-wl-surface p-5 xl:self-start">
-          <section aria-labelledby="rail-notes" className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 id="rail-notes" className="font-medium">
-                {t("rail.notifications")}
-              </h2>
-              <Link href="/notifications" className="text-xs text-wl-ink-soft hover:text-wl-ink">
-                {t("viewAll")}
-              </Link>
-            </div>
-            {notes.length === 0 ? (
-              <p className="text-sm text-wl-ink-soft">{t("rail.noNotifications")}</p>
-            ) : (
-              <ul className="space-y-3">
-                {notes.map((n) => {
-                  const inner = (
-                    <span className="flex items-start gap-3">
-                      <span
-                        aria-hidden
-                        className={cn(
-                          "mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full",
-                          n.unread ? "bg-wl-lime-soft text-wl-lime-text" : "bg-wl-chrome-soft text-wl-ink-soft",
-                        )}
-                      >
-                        <Bell className="size-4" />
-                      </span>
-                      <span className="min-w-0">
-                        <span className={cn("line-clamp-2 text-sm", n.unread && "font-medium")}>{n.title}</span>
-                        <span className="block text-xs text-wl-ink-muted">{n.when}</span>
-                      </span>
-                    </span>
-                  );
-                  return (
-                    <li key={n.id}>
-                      {n.href ? (
-                        <Link href={n.href} className="block rounded-xl hover:bg-wl-chrome-soft/60">
-                          {inner}
-                        </Link>
-                      ) : (
-                        inner
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </section>
-
-          <section aria-labelledby="rail-new" className="space-y-3 border-t border-wl-border pt-5">
-            <div className="flex items-center justify-between">
-              <h2 id="rail-new" className="font-medium">
-                {t("rail.newListings")}
-              </h2>
-              <Link href="/marketplace" className="text-xs text-wl-ink-soft hover:text-wl-ink">
-                {t("viewAll")}
-              </Link>
-            </div>
-            {latest.length === 0 ? (
-              <p className="text-sm text-wl-ink-soft">{t("nothingNew")}</p>
-            ) : (
-              <ul className="space-y-3">
-                {latest.map((l) => {
-                  const style = WASTE_STREAM_STYLES[l.waste_type as WasteType];
-                  const Icon = style.icon;
-                  return (
-                    <li key={l.id}>
-                      <Link href={`/listings/${l.id}`} className="flex items-start gap-3 rounded-xl hover:bg-wl-chrome-soft/60">
-                        <span aria-hidden className={cn("mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full", style.tint)}>
-                          <Icon className={cn("size-4", style.iconColor)} />
+        <div className="space-y-5 xl:self-start">
+          <WalletCard balance={Number(wallet.data ?? 0)} idPrefix="wallet-rail" className="hidden xl:block" />
+          <aside aria-label={t("rail.label")} className="space-y-6 rounded-3xl border border-wl-border bg-wl-surface p-5">
+            <section aria-labelledby="rail-notes" className="space-y-3">
+              <div className="flex items-center justify-between">
+                <h2 id="rail-notes" className="font-medium">
+                  {t("rail.notifications")}
+                </h2>
+                <Link href="/notifications" className="text-xs text-wl-ink-soft hover:text-wl-ink">
+                  {t("viewAll")}
+                </Link>
+              </div>
+              {notes.length === 0 ? (
+                <p className="text-sm text-wl-ink-soft">{t("rail.noNotifications")}</p>
+              ) : (
+                <ul className="space-y-3">
+                  {notes.map((n) => {
+                    const inner = (
+                      <span className="flex items-start gap-3">
+                        <span
+                          aria-hidden
+                          className={cn(
+                            "mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full",
+                            n.unread ? "bg-wl-lime-soft text-wl-lime-text" : "bg-wl-chrome-soft text-wl-ink-soft",
+                          )}
+                        >
+                          <Bell className="size-4" />
                         </span>
                         <span className="min-w-0">
-                          <span className="line-clamp-1 text-sm">{l.title}</span>
-                          <span className="block text-xs text-wl-ink-muted">
-                            {tStreams(l.waste_type as WasteType)}
-                            {l.pickup_area_label ? ` · ${l.pickup_area_label}` : ""}
-                          </span>
+                          <span className={cn("line-clamp-2 text-sm", n.unread && "font-medium")}>{n.title}</span>
+                          <span className="block text-xs text-wl-ink-muted">{n.when}</span>
                         </span>
+                      </span>
+                    );
+                    return (
+                      <li key={n.id}>
+                        {n.href ? (
+                          <Link href={n.href} className="block rounded-xl hover:bg-wl-chrome-soft/60">
+                            {inner}
+                          </Link>
+                        ) : (
+                          inner
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </section>
+
+            <section aria-labelledby="rail-new" className="space-y-3 border-t border-wl-border pt-5">
+              <div className="flex items-center justify-between">
+                <h2 id="rail-new" className="font-medium">
+                  {t("rail.newListings")}
+                </h2>
+                <Link href="/marketplace" className="text-xs text-wl-ink-soft hover:text-wl-ink">
+                  {t("viewAll")}
+                </Link>
+              </div>
+              {latest.length === 0 ? (
+                <p className="text-sm text-wl-ink-soft">{t("nothingNew")}</p>
+              ) : (
+                <ul className="space-y-3">
+                  {latest.map((l) => {
+                    const style = WASTE_STREAM_STYLES[l.waste_type as WasteType];
+                    const Icon = style.icon;
+                    return (
+                      <li key={l.id}>
+                        <Link href={`/listings/${l.id}`} className="flex items-start gap-3 rounded-xl hover:bg-wl-chrome-soft/60">
+                          <span aria-hidden className={cn("mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full", style.tint)}>
+                            <Icon className={cn("size-4", style.iconColor)} />
+                          </span>
+                          <span className="min-w-0">
+                            <span className="line-clamp-1 text-sm">{l.title}</span>
+                            <span className="block text-xs text-wl-ink-muted">
+                              {tStreams(l.waste_type as WasteType)}
+                              {l.pickup_area_label ? ` · ${l.pickup_area_label}` : ""}
+                            </span>
+                          </span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </section>
+
+            <section aria-labelledby="rail-people" className="space-y-3 border-t border-wl-border pt-5">
+              <h2 id="rail-people" className="font-medium">
+                {t("rail.people")}
+              </h2>
+              {people.length === 0 ? (
+                <p className="text-sm text-wl-ink-soft">{t("rail.noPeople")}</p>
+              ) : (
+                <ul className="space-y-2">
+                  {people.map((p) => (
+                    <li key={p.id}>
+                      <Link href={`/users/${p.id}`} className="flex items-center gap-3 rounded-xl p-1 hover:bg-wl-chrome-soft/60">
+                        <span
+                          aria-hidden
+                          className="flex size-8 shrink-0 items-center justify-center rounded-full bg-wl-lime-soft text-xs font-medium text-wl-lime-text"
+                        >
+                          {initials(p.name)}
+                        </span>
+                        <span className="min-w-0 flex-1 truncate text-sm">{p.name}</span>
+                        {p.verified ? <BadgeCheck aria-label={t("rail.verified")} className="size-4 shrink-0 text-wl-lime-text" /> : null}
                       </Link>
                     </li>
-                  );
-                })}
-              </ul>
-            )}
-          </section>
+                  ))}
+                </ul>
+              )}
+            </section>
 
-          <section aria-labelledby="rail-people" className="space-y-3 border-t border-wl-border pt-5">
-            <h2 id="rail-people" className="font-medium">
-              {t("rail.people")}
-            </h2>
-            {people.length === 0 ? (
-              <p className="text-sm text-wl-ink-soft">{t("rail.noPeople")}</p>
-            ) : (
-              <ul className="space-y-2">
-                {people.map((p) => (
-                  <li key={p.id}>
-                    <Link href={`/users/${p.id}`} className="flex items-center gap-3 rounded-xl p-1 hover:bg-wl-chrome-soft/60">
-                      <span
-                        aria-hidden
-                        className="flex size-8 shrink-0 items-center justify-center rounded-full bg-wl-lime-soft text-xs font-medium text-wl-lime-text"
-                      >
-                        {initials(p.name)}
-                      </span>
-                      <span className="min-w-0 flex-1 truncate text-sm">{p.name}</span>
-                      {p.verified ? <BadgeCheck aria-label={t("rail.verified")} className="size-4 shrink-0 text-wl-lime-text" /> : null}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-
-          {isProvider && pending > 0 ? (
-            <Link href="/requests" className="flex items-center gap-3 rounded-2xl bg-wl-pending-tint p-3 text-sm text-wl-pending-text hover:opacity-90">
-              <Inbox aria-hidden className="size-5 shrink-0" />
-              {t("kpi.waiting", { count: pending })}
-            </Link>
-          ) : null}
-        </aside>
+            {isProvider && pending > 0 ? (
+              <Link href="/requests" className="flex items-center gap-3 rounded-2xl bg-wl-pending-tint p-3 text-sm text-wl-pending-text hover:opacity-90">
+                <Inbox aria-hidden className="size-5 shrink-0" />
+                {t("kpi.waiting", { count: pending })}
+              </Link>
+            ) : null}
+          </aside>
+        </div>
       </div>
     </div>
   );

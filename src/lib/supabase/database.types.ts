@@ -901,6 +901,51 @@ export type Database = {
           },
         ]
       }
+      wallet_entries: {
+        Row: {
+          id: string
+          user_id: string
+          amount: number
+          currency: string
+          kind: string
+          transaction_id: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          amount: number
+          currency?: string
+          kind: string
+          transaction_id?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          amount?: number
+          currency?: string
+          kind?: string
+          transaction_id?: string | null
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wallet_entries_transaction_id_fkey"
+            columns: ["transaction_id"]
+            isOneToOne: false
+            referencedRelation: "transactions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wallet_entries_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       listings_public: {
@@ -1228,6 +1273,10 @@ export type Database = {
           unread_messages: number | null
         }[]
       }
+      my_wallet_balance: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       notify_listing_published: {
         Args: {
           p_listing: string
@@ -1360,6 +1409,12 @@ export type Database = {
           p: unknown
         }
         Returns: unknown
+      }
+      wallet_balance_of: {
+        Args: {
+          p_user: string
+        }
+        Returns: number
       }
       withdraw_my_pending_requests: {
         Args: Record<PropertyKey, never>

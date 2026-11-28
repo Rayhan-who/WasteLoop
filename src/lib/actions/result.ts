@@ -34,6 +34,7 @@ export const FORM_ERROR_CODES = [
   "notForSale",
   "alreadyPaid",
   "paymentFailed",
+  "insufficientBalance",
   "generic",
 ] as const;
 export type FormErrorCode = (typeof FORM_ERROR_CODES)[number];
