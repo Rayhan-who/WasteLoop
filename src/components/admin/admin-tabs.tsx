@@ -7,10 +7,11 @@ import { cn } from "@/lib/utils";
 
 const TABS = [
   { href: "/admin", key: "overview", exact: true },
+  { href: "/admin/users", key: "users" },
+  { href: "/admin/exchanges", key: "exchanges" },
+  { href: "/admin/reports", key: "reports" },
   { href: "/admin/verifications", key: "verifications" },
   { href: "/admin/listings", key: "listings" },
-  { href: "/admin/users", key: "users" },
-  { href: "/admin/reports", key: "reports" },
   { href: "/admin/audit", key: "audit" },
 ] as const;
 
@@ -18,7 +19,7 @@ export function AdminTabs() {
   const t = useTranslations("admin.tabs");
   const pathname = usePathname();
   return (
-    <nav aria-label={t("label")} className="-mx-4 overflow-x-auto px-4">
+    <nav aria-label={t("label")} className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
       <ul className="flex gap-2">
         {TABS.map((tab) => {
           const active = "exact" in tab ? pathname === tab.href : pathname.startsWith(tab.href);

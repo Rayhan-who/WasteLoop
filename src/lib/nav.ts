@@ -1,4 +1,4 @@
-import { Bell, Bookmark, House, LayoutGrid, Leaf, List, PackagePlus, Send, Settings, Wallet, type LucideIcon } from "lucide-react";
+import { Bell, Bookmark, House, LayoutGrid, Leaf, List, PackagePlus, Send, Settings, ShieldCheck, Wallet, type LucideIcon } from "lucide-react";
 import type { UserRole } from "@/lib/domain";
 
 /**
@@ -11,9 +11,11 @@ import type { UserRole } from "@/lib/domain";
 export type AppNavItem = {
   href: string;
   /** Key under the `nav` message namespace. */
-  label: "home" | "marketplace" | "postListing" | "myListings" | "interests" | "requests" | "wallet" | "impact" | "notifications" | "settings";
+  label: "home" | "admin" | "marketplace" | "postListing" | "myListings" | "interests" | "requests" | "wallet" | "impact" | "notifications" | "settings";
   icon: LucideIcon;
   ready: boolean;
+  /** Only shown to administrators. */
+  adminOnly?: boolean;
   /** Show only to users holding one of these roles. */
   roles?: readonly UserRole[];
   /** Include in the mobile bottom tab bar (max 5). */
@@ -24,6 +26,7 @@ export type AppNavItem = {
 
 export const APP_NAV: readonly AppNavItem[] = [
   { href: "/dashboard", label: "home", icon: House, ready: true, tab: true, match: /^\/dashboard/ },
+  { href: "/admin", label: "admin", icon: ShieldCheck, ready: true, adminOnly: true, tab: true, match: /^\/admin/ },
   { href: "/marketplace", label: "marketplace", icon: LayoutGrid, ready: true, tab: true, match: /^\/(marketplace|browse|listings\/(?!new)[^/]+$)/ },
   { href: "/listings/new", label: "postListing", icon: PackagePlus, ready: true, roles: ["provider"], tab: true, match: /^\/listings\/new/ },
   { href: "/my-listings", label: "myListings", icon: List, ready: true, roles: ["provider"], tab: false, match: /^\/(my-listings|listings\/[^/]+\/edit)/ },
@@ -36,8 +39,8 @@ export const APP_NAV: readonly AppNavItem[] = [
 ];
 
 /** Entries visible to a user with these roles. */
-export function navFor(roles: readonly UserRole[]): AppNavItem[] {
-  return APP_NAV.filter((i) => i.ready && (!i.roles || i.roles.some((r) => roles.includes(r))));
+export function navFor(roles: readonly UserRole[], isAdmin = false): AppNavItem[] {
+  return APP_NAV.filter((i) => i.ready && (!i.adminOnly || isAdmin) && (!i.roles || i.roles.some((r) => roles.includes(r))));
 }
 
 /** False for links into a section whose page is not built yet (so we never link to a 404). */

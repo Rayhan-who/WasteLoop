@@ -27,7 +27,7 @@ export async function AppShell({ profile, children }: { profile: CurrentProfile;
     .is("read_at", null);
   const unread = count ?? 0;
 
-  const items = navFor(profile.roles).map((i) => i.label);
+  const items = navFor(profile.roles, profile.isAdmin).map((i) => i.label);
   const iconLink =
     "relative inline-flex size-11 items-center justify-center rounded-full text-wl-ink transition-colors hover:bg-wl-chrome-soft";
 

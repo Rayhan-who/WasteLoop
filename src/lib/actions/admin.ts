@@ -142,12 +142,36 @@ export async function handleReportAction(reportId: string, outcome: "actioned" |
 }
 
 /**
- * Data removal (FR-1.x): erase the account. Deleting the auth user cascades
- * through the profile; if completed exchanges reference it (payments,
- * reviews), the profile is anonymised and the login disabled instead, which
- * keeps the other party's history intact. The request row is kept as the
- * record of compliance.
+ * Erase one account. Deleting the auth user cascades through the profile; if
+ * completed exchanges reference it (payments, reviews), the profile is
+ * anonymised and the login disabled instead, which keeps the other party's
+ * history intact.
  */
+async function eraseAccount(userId: string): Promise<"deleted" | "anonymised"> {
+  const admin = createAdminClient();
+  const { error: deleteError } = await admin.auth.admin.deleteUser(userId);
+  if (!deleteError) return "deleted";
+  await admin
+    .from("profiles")
+    .update({
+      display_name: "Deleted user",
+      org_name: null,
+      phone: null,
+      bio: null,
+      avatar_url: null,
+      general_location: null,
+      approx_point: null,
+      deactivated_at: new Date().toISOString(),
+    })
+    .eq("id", userId);
+  await admin.from("saved_interests").delete().eq("user_id", userId);
+  await admin.from("notifications").delete().eq("user_id", userId);
+  await admin.from("listings").update({ status: "removed" }).eq("provider_id", userId).in("status", ["draft", "available", "paused", "expired"]);
+  await admin.auth.admin.updateUserById(userId, { email: `deleted-${userId}@deleted.invalid`, ban_duration: "876000h", user_metadata: {} });
+  return "anonymised";
+}
+
+/** Data removal (FR-1.x): the member asked for their data to be erased. The request row is kept as the record of compliance. */
 export async function completeRemovalRequestAction(requestId: string): Promise<ActionResult> {
   if (!UUID.test(requestId)) return fail("notFound");
   const ctx = await requireAdminContext();
@@ -155,37 +179,48 @@ export async function completeRemovalRequestAction(requestId: string): Promise<A
   const { data: req } = await ctx.supabase.from("data_removal_requests").select("id, user_id, status").eq("id", requestId).maybeSingle();
   if (!req || req.status !== "open") return fail("notFound");
 
-  const admin = createAdminClient();
-  let method: "deleted" | "anonymised" | "already_gone" = "already_gone";
-  if (req.user_id) {
-    const { error: deleteError } = await admin.auth.admin.deleteUser(req.user_id);
-    if (!deleteError) {
-      method = "deleted";
-    } else {
-      method = "anonymised";
-      const id = req.user_id;
-      await admin
-        .from("profiles")
-        .update({
-          display_name: "Deleted user",
-          org_name: null,
-          phone: null,
-          bio: null,
-          avatar_url: null,
-          general_location: null,
-          approx_point: null,
-          deactivated_at: new Date().toISOString(),
-        })
-        .eq("id", id);
-      await admin.from("saved_interests").delete().eq("user_id", id);
-      await admin.from("notifications").delete().eq("user_id", id);
-      await admin.from("listings").update({ status: "removed" }).eq("provider_id", id).in("status", ["draft", "available", "paused", "expired"]);
-      await admin.auth.admin.updateUserById(id, { email: `deleted-${id}@deleted.invalid`, ban_duration: "876000h", user_metadata: {} });
-    }
-  }
-
+  const method = req.user_id ? await eraseAccount(req.user_id) : "already_gone";
   await ctx.supabase.from("data_removal_requests").update({ status: "completed", handled_by: ctx.user.id, handled_at: new Date().toISOString() }).eq("id", requestId);
   await audit(ctx.supabase, ctx.user.id, "user.erase", "user", req.user_id, { method });
+  revalidatePath("/admin/users");
+  return { ok: true };
+}
+
+/**
+ * FR-11.2 remove any account (spam, fraud, abuse), with a reason. Refused for
+ * the admin's own account and for other admins (remove their admin role in
+ * the database first). Uses the same erase path as a data-removal request.
+ */
+export async function deleteUserAction(userId: string, reason: string): Promise<ActionResult> {
+  if (!UUID.test(userId)) return fail("notFound");
+  const ctx = await requireAdminContext();
+  if (!ctx) return fail("notAllowed");
+  if (userId === ctx.user.id) return fail("notAllowed");
+  const why = clean(reason, 500);
+  if (!why) return fail("validation");
+
+  const [{ data: target }, { data: targetRoles }] = await Promise.all([
+    ctx.supabase.from("profiles").select("id, display_name, org_name, email").eq("id", userId).maybeSingle(),
+    ctx.supabase.from("user_roles").select("role").eq("user_id", userId),
+  ]);
+  if (!target) return fail("notFound");
+  if ((targetRoles ?? []).some((r) => r.role === "admin")) return fail("notAllowed");
+
+  // Write the audit entry first: if the account row disappears, the record still names it.
+  await audit(ctx.supabase, ctx.user.id, "user.delete", "user", userId, {
+    reason: why,
+    name: target.org_name ?? target.display_name,
+    email: target.email,
+  });
+  const method = await eraseAccount(userId);
+  await audit(ctx.supabase, ctx.user.id, "user.delete.done", "user", userId, { method });
+  // Close any open data-removal request for the same account.
+  await ctx.supabase
+    .from("data_removal_requests")
+    .update({ status: "completed", handled_by: ctx.user.id, handled_at: new Date().toISOString() })
+    .eq("user_id", userId)
+    .eq("status", "open");
+  revalidatePath("/admin");
   revalidatePath("/admin/users");
   return { ok: true };
 }

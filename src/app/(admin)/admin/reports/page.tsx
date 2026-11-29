@@ -39,7 +39,7 @@ export default async function AdminReportsPage() {
             </div>
             <p className="text-sm">
               {t(r.target_type === "listing" ? "listing" : "user")}:{" "}
-              <Link href={r.target_type === "listing" ? `/listings/${r.target_id}` : `/users/${r.target_id}`} className="underline underline-offset-4">
+              <Link href={r.target_type === "listing" ? `/listings/${r.target_id}` : `/admin/users/${r.target_id}`} className="underline underline-offset-4">
                 {t("open")}
               </Link>
               {reporter ? <span className="text-wl-ink-soft"> · {t("by", { name: reporter.display_name })}</span> : null}

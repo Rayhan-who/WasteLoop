@@ -21,6 +21,7 @@ export function AdminAction({
   action,
   note = "optional",
   tone = "default",
+  confirmWord,
 }: {
   label: string;
   title: string;
@@ -29,6 +30,8 @@ export function AdminAction({
   action: (note: string) => Promise<ActionResult>;
   note?: "none" | "optional" | "required";
   tone?: "default" | "danger" | "primary";
+  /** For irreversible actions: the admin must type this word (e.g. "DELETE") to enable the button. */
+  confirmWord?: string;
 }) {
   const t = useTranslations("admin");
   const tErr = useTranslations("formErrors");
@@ -36,6 +39,7 @@ export function AdminAction({
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
+  const [typed, setTyped] = useState("");
   const [pending, startTransition] = useTransition();
 
   const confirm = () =>
@@ -48,6 +52,7 @@ export function AdminAction({
       toast.success(t("done"));
       setOpen(false);
       setText("");
+      setTyped("");
       router.refresh();
     });
 
@@ -82,12 +87,26 @@ export function AdminAction({
             />
           </div>
         ) : null}
+        {confirmWord ? (
+          <div className="space-y-1.5">
+            <label htmlFor="admin-confirm-word" className="text-sm font-medium">
+              {t("typeToConfirm", { word: confirmWord })}
+            </label>
+            <input
+              id="admin-confirm-word"
+              autoComplete="off"
+              value={typed}
+              onChange={(e) => setTyped(e.target.value)}
+              className="h-11 w-full rounded-xl border border-wl-border bg-wl-surface px-3 font-mono text-base outline-none focus-visible:border-wl-ink"
+            />
+          </div>
+        ) : null}
         <DialogFooter className="gap-2">
           <Button variant="outline" onClick={() => setOpen(false)}>
             {tc("cancel")}
           </Button>
           <Button
-            disabled={pending || (note === "required" && !text.trim())}
+            disabled={pending || (note === "required" && !text.trim()) || (confirmWord !== undefined && typed.trim() !== confirmWord)}
             onClick={confirm}
             className={cn(tone === "danger" && "bg-wl-danger text-wl-on-inverse hover:bg-wl-danger/90")}
           >

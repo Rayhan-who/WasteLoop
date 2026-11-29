@@ -32,7 +32,8 @@
     "notificationsCount": "{count, plural, =0 {Alerts} one {Alerts, # unread} other {Alerts, # unread}}",
     "myListings": "My listings",
     "interests": "Interests",
-    "wallet": "Wallet"
+    "wallet": "Wallet",
+    "admin": "Admin"
   },
   "footer": {
     "copyright": "© {year} WasteLoop",
@@ -1257,24 +1258,13 @@
     "note": "Note",
     "tabs": {
       "label": "Admin sections",
-      "overview": "Overview",
+      "overview": "Mission control",
       "verifications": "Verifications",
       "listings": "Listings",
       "users": "Users",
       "reports": "Reports",
-      "audit": "Audit log"
-    },
-    "overview": {
-      "users": "Users",
-      "suspended": "Suspended",
-      "liveListings": "Live listings",
-      "reserved": "Reserved",
-      "completed": "Completed pickups",
-      "kg": "kg diverted",
-      "openReports": "Open reports",
-      "pendingVerifications": "Verifications waiting",
-      "removalRequests": "Data removal requests",
-      "anomalies": "{count, plural, one {# item flagged} other {# items flagged}} by anomaly detection."
+      "audit": "Audit log",
+      "exchanges": "Exchanges"
     },
     "verifications": {
       "waiting": "Waiting",
@@ -1317,7 +1307,19 @@
       "removalsEmpty": "No open requests.",
       "erase": "Erase data",
       "eraseTitle": "Erase this user's data?",
-      "eraseBody": "Their account and personal data are deleted. This cannot be undone. The request is kept as the record of compliance."
+      "eraseBody": "Their account and personal data are deleted. This cannot be undone. The request is kept as the record of compliance.",
+      "count": "{count, plural, one {# member} other {# members}}",
+      "reports": "{count, plural, one {# report} other {# reports}}",
+      "noRoles": "no roles",
+      "filters": {
+        "label": "Show",
+        "all": "Everyone",
+        "reported": "Reported",
+        "suspended": "Suspended"
+      },
+      "delete": "Delete account",
+      "deleteTitle": "Delete {name}?",
+      "deleteBody": "The account and its personal data are removed for good and the member can no longer log in. If they have completed paid exchanges, the profile is anonymised instead so the other party keeps their records. This is written to the audit log with your reason."
     },
     "reports": {
       "empty": "No reports.",
@@ -1343,6 +1345,133 @@
       "action": "Action",
       "target": "Target",
       "detail": "Detail"
+    },
+    "typeToConfirm": "Type {word} to confirm",
+    "mission": {
+      "title": "Mission control",
+      "subtitle": "Everything happening on WasteLoop right now.",
+      "unavailable": "The dashboard could not be loaded. Run migration 018 in Supabase, then refresh.",
+      "live": "LIVE",
+      "updated": "Updated {when}",
+      "refresh": "Refresh now",
+      "viewAll": "View all",
+      "anomalies": "{count, plural, one {# item flagged} other {# items flagged}} by anomaly detection.",
+      "kpi": {
+        "members": "Members",
+        "newThisWeek": "{count, plural, =0 {No new members this week} one {+# this week} other {+# this week}}",
+        "exchanges": "Exchanges completed",
+        "thisWeek": "{count, plural, =0 {None this week} one {+# this week} other {+# this week}}",
+        "kg": "Waste diverted",
+        "kgUnit": "kilograms kept out of landfill",
+        "money": "Paid through WasteLoop (BDT)",
+        "payments": "{count, plural, one {# payment} other {# payments}}"
+      },
+      "attention": {
+        "label": "Needs attention",
+        "reports": "Open reports",
+        "reportsSub": "{count, plural, =0 {No accounts reported} one {Against # account} other {Against # accounts}}",
+        "verifications": "Verifications",
+        "verificationsSub": "Organisations waiting for review",
+        "removals": "Data removal",
+        "removalsSub": "Members asking to be erased",
+        "suspended": "Suspended",
+        "suspendedSub": "Accounts currently blocked"
+      },
+      "charts": {
+        "signups": "New members",
+        "signupsSub": "{count, plural, one {# in 30 days} other {# in 30 days}}",
+        "signupsCaption": "New members per day, last 30 days",
+        "exchanges": "Exchanges per week",
+        "exchangesSub": "Last 12 weeks",
+        "exchangesCaption": "Completed exchanges per week, last 12 weeks"
+      },
+      "units": {
+        "signups": "{count, plural, one {# new member} other {{formatted} new members}}",
+        "exchanges": "{count, plural, one {# exchange} other {{formatted} exchanges}}"
+      },
+      "breakdown": {
+        "members": "Members by role",
+        "orgs": "{orgs} organisations · {verified} verified",
+        "exchanges": "Exchange pipeline",
+        "requests": "{count, plural, one {# request in total} other {# requests in total}}",
+        "listings": "Listings by status"
+      },
+      "exchangeStates": {
+        "pending": "Waiting for the provider",
+        "active": "Accepted, not yet handed over",
+        "completed": "Completed",
+        "cancelled": "Declined, withdrawn or cancelled"
+      },
+      "feed": {
+        "title": "Live activity",
+        "sub": "Latest 20 events",
+        "empty": "Nothing has happened yet.",
+        "reportReason": "Reason: {reason}",
+        "kinds": {
+          "signup": "New member",
+          "listing": "New listing",
+          "request": "New request",
+          "exchange": "Exchange completed",
+          "report": "New report"
+        }
+      },
+      "reported": {
+        "title": "Most reported accounts",
+        "none": "No open reports. All clear.",
+        "count": "{count, plural, one {# report} other {# reports}}"
+      },
+      "top": {
+        "title": "Top contributors",
+        "none": "No completed exchanges yet.",
+        "kg": "{kg} kg"
+      },
+      "streams": {
+        "title": "Waste diverted by category"
+      }
+    },
+    "exchanges": {
+      "filterLabel": "Status",
+      "filters": {
+        "all": "All",
+        "pending": "Waiting",
+        "active": "In progress",
+        "completed": "Completed",
+        "stopped": "Stopped"
+      },
+      "search": "Search listing or member",
+      "count": "{count, plural, one {# exchange} other {# exchanges}}",
+      "empty": "No exchanges match.",
+      "completed": "Completed",
+      "pickupAt": "pickup {at}",
+      "completedAt": "completed {at}"
+    },
+    "member": {
+      "title": "Member",
+      "back": "All members",
+      "publicProfile": "Public profile",
+      "rating": "{avg} average from {count, plural, one {# review} other {# reviews}}",
+      "stats": {
+        "openReports": "Open reports",
+        "listings": "Listings",
+        "exchanges": "Exchanges completed",
+        "kg": "Waste diverted",
+        "wallet": "Wallet balance"
+      },
+      "reportsAgainst": "Reports against this member",
+      "noReports": "Nobody has reported this member.",
+      "aboutListing": "About the listing",
+      "aboutAccount": "About the account",
+      "exchanges": "Exchanges",
+      "noExchanges": "No exchanges yet.",
+      "gave": "Gave away",
+      "received": "Received",
+      "completed": "Completed",
+      "listings": "Listings",
+      "noListings": "No listings.",
+      "reportsFiled": "Reports they filed",
+      "noneFiled": "None.",
+      "history": "Admin history",
+      "noHistory": "No admin actions yet."
     }
   },
   "wallet": {

@@ -32,7 +32,8 @@
     "notificationsCount": "{count, plural, =0 {বার্তা} other {বার্তা, #টি অপঠিত}}",
     "myListings": "আমার তালিকা",
     "interests": "আগ্রহ",
-    "wallet": "ওয়ালেট"
+    "wallet": "ওয়ালেট",
+    "admin": "অ্যাডমিন"
   },
   "footer": {
     "copyright": "© {year} WasteLoop",
@@ -1257,24 +1258,13 @@
     "note": "মন্তব্য",
     "tabs": {
       "label": "অ্যাডমিন বিভাগ",
-      "overview": "সারসংক্ষেপ",
+      "overview": "নিয়ন্ত্রণ কক্ষ",
       "verifications": "যাচাই",
       "listings": "তালিকা",
       "users": "ব্যবহারকারী",
       "reports": "রিপোর্ট",
-      "audit": "অডিট লগ"
-    },
-    "overview": {
-      "users": "ব্যবহারকারী",
-      "suspended": "স্থগিত",
-      "liveListings": "চলমান তালিকা",
-      "reserved": "সংরক্ষিত",
-      "completed": "সম্পন্ন সংগ্রহ",
-      "kg": "কেজি রক্ষা",
-      "openReports": "খোলা রিপোর্ট",
-      "pendingVerifications": "অপেক্ষমাণ যাচাই",
-      "removalRequests": "তথ্য মুছে ফেলার অনুরোধ",
-      "anomalies": "অস্বাভাবিকতা শনাক্তকরণে {count, plural, other {#টি বিষয়}} চিহ্নিত হয়েছে।"
+      "audit": "অডিট লগ",
+      "exchanges": "বিনিময়"
     },
     "verifications": {
       "waiting": "অপেক্ষমাণ",
@@ -1317,7 +1307,19 @@
       "removalsEmpty": "কোনো খোলা অনুরোধ নেই।",
       "erase": "তথ্য মুছুন",
       "eraseTitle": "এই ব্যবহারকারীর তথ্য মুছবেন?",
-      "eraseBody": "তাঁর অ্যাকাউন্ট ও ব্যক্তিগত তথ্য মুছে যাবে। এটি আর ফেরানো যাবে না। অনুরোধটি সম্মতির প্রমাণ হিসেবে রাখা থাকবে।"
+      "eraseBody": "তাঁর অ্যাকাউন্ট ও ব্যক্তিগত তথ্য মুছে যাবে। এটি আর ফেরানো যাবে না। অনুরোধটি সম্মতির প্রমাণ হিসেবে রাখা থাকবে।",
+      "count": "{count, plural, other {#জন সদস্য}}",
+      "reports": "{count, plural, other {#টি রিপোর্ট}}",
+      "noRoles": "কোনো ভূমিকা নেই",
+      "filters": {
+        "label": "দেখান",
+        "all": "সবাই",
+        "reported": "রিপোর্ট হয়েছে",
+        "suspended": "স্থগিত"
+      },
+      "delete": "অ্যাকাউন্ট মুছুন",
+      "deleteTitle": "{name} মুছবেন?",
+      "deleteBody": "অ্যাকাউন্ট ও ব্যক্তিগত তথ্য স্থায়ীভাবে মুছে যাবে এবং সদস্য আর লগ ইন করতে পারবেন না। সম্পন্ন পেমেন্টসহ বিনিময় থাকলে অন্য পক্ষের রেকর্ড রাখতে প্রোফাইলটি পরিচয়হীন করা হবে। আপনার দেওয়া কারণসহ এটি অডিট লগে লেখা থাকবে।"
     },
     "reports": {
       "empty": "কোনো রিপোর্ট নেই।",
@@ -1343,6 +1345,133 @@
       "action": "কাজ",
       "target": "লক্ষ্য",
       "detail": "বিস্তারিত"
+    },
+    "typeToConfirm": "নিশ্চিত করতে {word} লিখুন",
+    "mission": {
+      "title": "নিয়ন্ত্রণ কক্ষ",
+      "subtitle": "এই মুহূর্তে WasteLoop-এ যা ঘটছে সব এক জায়গায়।",
+      "unavailable": "ড্যাশবোর্ড লোড করা যায়নি। Supabase-এ মাইগ্রেশন ০১৮ চালিয়ে রিফ্রেশ করুন।",
+      "live": "লাইভ",
+      "updated": "হালনাগাদ {when}",
+      "refresh": "এখনই রিফ্রেশ করুন",
+      "viewAll": "সব দেখুন",
+      "anomalies": "অস্বাভাবিকতা শনাক্তকরণে {count, plural, other {#টি বিষয়}} চিহ্নিত হয়েছে।",
+      "kpi": {
+        "members": "সদস্য",
+        "newThisWeek": "{count, plural, =0 {এই সপ্তাহে নতুন সদস্য নেই} other {এই সপ্তাহে +#}}",
+        "exchanges": "সম্পন্ন বিনিময়",
+        "thisWeek": "{count, plural, =0 {এই সপ্তাহে নেই} other {এই সপ্তাহে +#}}",
+        "kg": "বর্জ্য রক্ষা",
+        "kgUnit": "কেজি ভাগাড় থেকে রক্ষা",
+        "money": "WasteLoop-এ পরিশোধ (টাকা)",
+        "payments": "{count, plural, other {#টি পেমেন্ট}}"
+      },
+      "attention": {
+        "label": "মনোযোগ প্রয়োজন",
+        "reports": "খোলা রিপোর্ট",
+        "reportsSub": "{count, plural, =0 {কোনো অ্যাকাউন্ট রিপোর্ট হয়নি} other {#টি অ্যাকাউন্টের বিরুদ্ধে}}",
+        "verifications": "যাচাই",
+        "verificationsSub": "পর্যালোচনার অপেক্ষায় প্রতিষ্ঠান",
+        "removals": "তথ্য মুছে ফেলা",
+        "removalsSub": "যে সদস্যরা মুছে ফেলতে চান",
+        "suspended": "স্থগিত",
+        "suspendedSub": "বর্তমানে বন্ধ অ্যাকাউন্ট"
+      },
+      "charts": {
+        "signups": "নতুন সদস্য",
+        "signupsSub": "{count, plural, other {৩০ দিনে #}}",
+        "signupsCaption": "গত ৩০ দিনে প্রতিদিন নতুন সদস্য",
+        "exchanges": "সপ্তাহভিত্তিক বিনিময়",
+        "exchangesSub": "গত ১২ সপ্তাহ",
+        "exchangesCaption": "গত ১২ সপ্তাহে প্রতি সপ্তাহে সম্পন্ন বিনিময়"
+      },
+      "units": {
+        "signups": "{count, plural, other {{formatted} জন নতুন সদস্য}}",
+        "exchanges": "{count, plural, other {{formatted}টি বিনিময়}}"
+      },
+      "breakdown": {
+        "members": "ভূমিকা অনুযায়ী সদস্য",
+        "orgs": "{orgs}টি প্রতিষ্ঠান · {verified}টি যাচাইকৃত",
+        "exchanges": "বিনিময়ের অবস্থা",
+        "requests": "{count, plural, other {মোট #টি অনুরোধ}}",
+        "listings": "অবস্থা অনুযায়ী তালিকা"
+      },
+      "exchangeStates": {
+        "pending": "প্রদানকারীর উত্তরের অপেক্ষায়",
+        "active": "গৃহীত, এখনো হস্তান্তর হয়নি",
+        "completed": "সম্পন্ন",
+        "cancelled": "প্রত্যাখ্যাত, প্রত্যাহৃত বা বাতিল"
+      },
+      "feed": {
+        "title": "লাইভ কার্যকলাপ",
+        "sub": "সর্বশেষ ২০টি ঘটনা",
+        "empty": "এখনো কিছু ঘটেনি।",
+        "reportReason": "কারণ: {reason}",
+        "kinds": {
+          "signup": "নতুন সদস্য",
+          "listing": "নতুন তালিকা",
+          "request": "নতুন অনুরোধ",
+          "exchange": "বিনিময় সম্পন্ন",
+          "report": "নতুন রিপোর্ট"
+        }
+      },
+      "reported": {
+        "title": "সবচেয়ে বেশি রিপোর্ট হওয়া অ্যাকাউন্ট",
+        "none": "কোনো খোলা রিপোর্ট নেই। সব ঠিক আছে।",
+        "count": "{count, plural, other {#টি রিপোর্ট}}"
+      },
+      "top": {
+        "title": "শীর্ষ অবদানকারী",
+        "none": "এখনো কোনো বিনিময় সম্পন্ন হয়নি।",
+        "kg": "{kg} কেজি"
+      },
+      "streams": {
+        "title": "ক্যাটাগরি অনুযায়ী রক্ষা পাওয়া বর্জ্য"
+      }
+    },
+    "exchanges": {
+      "filterLabel": "অবস্থা",
+      "filters": {
+        "all": "সব",
+        "pending": "অপেক্ষমাণ",
+        "active": "চলমান",
+        "completed": "সম্পন্ন",
+        "stopped": "বন্ধ"
+      },
+      "search": "তালিকা বা সদস্য খুঁজুন",
+      "count": "{count, plural, other {#টি বিনিময়}}",
+      "empty": "কোনো বিনিময় মেলেনি।",
+      "completed": "সম্পন্ন",
+      "pickupAt": "সংগ্রহ {at}",
+      "completedAt": "সম্পন্ন {at}"
+    },
+    "member": {
+      "title": "সদস্য",
+      "back": "সব সদস্য",
+      "publicProfile": "পাবলিক প্রোফাইল",
+      "rating": "{count, plural, other {#টি রিভিউ}} থেকে গড় {avg}",
+      "stats": {
+        "openReports": "খোলা রিপোর্ট",
+        "listings": "তালিকা",
+        "exchanges": "সম্পন্ন বিনিময়",
+        "kg": "বর্জ্য রক্ষা",
+        "wallet": "ওয়ালেট ব্যালেন্স"
+      },
+      "reportsAgainst": "এই সদস্যের বিরুদ্ধে রিপোর্ট",
+      "noReports": "কেউ এই সদস্যকে রিপোর্ট করেননি।",
+      "aboutListing": "তালিকা সম্পর্কে",
+      "aboutAccount": "অ্যাকাউন্ট সম্পর্কে",
+      "exchanges": "বিনিময়",
+      "noExchanges": "এখনো কোনো বিনিময় নেই।",
+      "gave": "দিয়েছেন",
+      "received": "পেয়েছেন",
+      "completed": "সম্পন্ন",
+      "listings": "তালিকা",
+      "noListings": "কোনো তালিকা নেই।",
+      "reportsFiled": "তাঁর করা রিপোর্ট",
+      "noneFiled": "নেই।",
+      "history": "অ্যাডমিন ইতিহাস",
+      "noHistory": "এখনো কোনো অ্যাডমিন পদক্ষেপ নেই।"
     }
   },
   "wallet": {

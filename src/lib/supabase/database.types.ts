@@ -996,6 +996,10 @@ export type Database = {
       }
     }
     Functions: {
+      admin_dashboard: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       begin_trusted_op: {
         Args: Record<PropertyKey, never>
         Returns: undefined
