@@ -82,7 +82,7 @@ export default async function AdminUsersPage({ searchParams }: PageProps<"/admin
               aria-current={filter === c.key ? "page" : undefined}
               className={cn(
                 "inline-flex h-11 items-center rounded-full border px-4 text-sm",
-                filter === c.key ? "border-wl-inverse bg-wl-inverse text-wl-on-inverse" : "border-wl-border bg-wl-surface hover:border-wl-grey-300",
+                filter === c.key ? "border-wl-lime bg-wl-lime font-semibold text-wl-on-lime" : "border-wl-border bg-wl-surface hover:border-wl-grey-300",
               )}
             >
               {c.label}

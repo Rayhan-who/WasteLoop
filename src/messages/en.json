@@ -492,7 +492,8 @@
       "submitted": "Submitted. An administrator will review it soon.",
       "approvedHint": "Your organisation is verified.",
       "reviewerNote": "Note from the reviewer"
-    }
+    },
+    "more": "More pages"
   },
   "market": {
     "eyebrow": "Food and organic waste exchange",

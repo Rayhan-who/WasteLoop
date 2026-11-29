@@ -71,7 +71,7 @@ export default async function AdminExchangesPage({ searchParams }: PageProps<"/a
               aria-current={filter === f ? "page" : undefined}
               className={cn(
                 "inline-flex h-11 items-center rounded-full border px-4 text-sm",
-                filter === f ? "border-wl-inverse bg-wl-inverse text-wl-on-inverse" : "border-wl-border bg-wl-surface hover:border-wl-grey-300",
+                filter === f ? "border-wl-lime bg-wl-lime font-semibold text-wl-on-lime" : "border-wl-border bg-wl-surface hover:border-wl-grey-300",
               )}
             >
               {t(`filters.${f}`)}

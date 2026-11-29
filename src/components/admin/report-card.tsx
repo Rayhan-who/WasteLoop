@@ -66,7 +66,7 @@ export async function AdminReportCard({
           <Link
             href={`/admin/reports?status=all&q=${r.listing_ref}`}
             title={t("sameId")}
-            className="rounded-md bg-wl-inverse px-2 py-0.5 font-mono text-sm font-semibold tracking-wider text-wl-on-inverse hover:opacity-90"
+            className="rounded-md bg-wl-ink px-2 py-0.5 font-mono text-sm font-semibold tracking-wider text-wl-surface hover:opacity-90"
           >
             {r.listing_ref}
           </Link>

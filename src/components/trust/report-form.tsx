@@ -204,7 +204,7 @@ export function ReportForm({
                   <span className="block truncate text-sm text-wl-ink-soft">
                     {listing.providerName} · {tStreams(listing.wasteType as WasteType)}
                   </span>
-                  <span className="mt-0.5 inline-block rounded-md bg-wl-inverse px-1.5 py-0.5 font-mono text-xs tracking-wider text-wl-on-inverse">{listing.refCode}</span>
+                  <span className="mt-0.5 inline-block rounded-md bg-wl-ink px-1.5 py-0.5 font-mono text-xs tracking-wider text-wl-surface">{listing.refCode}</span>
                 </span>
                 {!listing.isOwn ? <CheckCircle2 aria-label={t("form.found")} className="size-6 shrink-0 text-wl-lime-text" /> : null}
               </div>

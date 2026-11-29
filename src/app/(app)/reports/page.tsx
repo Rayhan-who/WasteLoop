@@ -128,7 +128,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
                         {t(`status.${status}`)}
                       </span>
                       {isListing && r.listing_ref ? (
-                        <span className="rounded-md bg-wl-inverse px-2 py-0.5 font-mono text-xs font-semibold tracking-wider text-wl-on-inverse">{r.listing_ref}</span>
+                        <span className="rounded-md bg-wl-ink px-2 py-0.5 font-mono text-xs font-semibold tracking-wider text-wl-surface">{r.listing_ref}</span>
                       ) : null}
                       <span className="inline-flex items-center gap-1 text-sm font-medium">
                         <Flag aria-hidden className="size-3.5 text-wl-ink-muted" />

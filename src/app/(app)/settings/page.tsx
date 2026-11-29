@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { LogOut } from "lucide-react";
@@ -17,6 +18,7 @@ import type { SelfServiceRole } from "@/lib/design/roles";
 import type { VerificationStatus } from "@/lib/domain";
 import { CHANNELS, DEFAULT_CHANNELS, NOTIFICATION_GROUPS, type Channel, type NotificationGroup } from "@/lib/notifications/types";
 import { getCurrentProfile } from "@/lib/profile";
+import { navFor } from "@/lib/nav";
 import { LOGIN_PATH } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
 
@@ -30,7 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * account deactivation.
  */
 export default async function SettingsPage() {
-  const [t, profile, supabase] = await Promise.all([getTranslations("settings"), getCurrentProfile(), createClient()]);
+  const [t, tNav, profile, supabase] = await Promise.all([getTranslations("settings"), getTranslations("nav"), getCurrentProfile(), createClient()]);
   if (!profile) redirect(LOGIN_PATH);
   const [{ data: here }, { data: prefRows }, { data: org }] = await Promise.all([
     supabase.rpc("my_location"),
@@ -59,6 +61,21 @@ export default async function SettingsPage() {
     <>
     <PageBanner title={t("title")} />
     <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-6 md:px-8">
+      {/* Phones have no sidebar: the pages that are not in the bottom tab bar live here. */}
+      <nav aria-label={t("more")} className="md:hidden">
+        <ul className="grid grid-cols-3 gap-2">
+          {navFor(profile.roles, profile.isAdmin)
+            .filter((i) => !i.tab)
+            .map((i) => (
+              <li key={i.href}>
+                <Link href={i.href} className="wl-card flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-2xl border border-wl-border bg-wl-surface p-2 text-center text-sm">
+                  <i.icon aria-hidden className="size-5 text-wl-lime-text" />
+                  {tNav(i.label)}
+                </Link>
+              </li>
+            ))}
+        </ul>
+      </nav>
 
       <SettingsSection id="settings-profile" title={t("profile.title")} description={t("profile.description")}>
         <ProfileForm
