@@ -9,7 +9,7 @@ export const NOTIFICATION_GROUPS = {
   pickups: ["pickup.proposed", "pickup.rescheduled", "pickup.confirmed", "pickup.cancelled", "pickup.reminder", "handover.confirmed", "exchange.completed"],
   payments: ["payment.received", "payment.paid"],
   reviews: ["review.new"],
-  account: ["verification.approved", "verification.rejected", "verification.more_info", "account.suspended"],
+  account: ["verification.approved", "verification.rejected", "verification.more_info", "account.suspended", "report.actioned", "report.dismissed"],
 } as const;
 
 export type NotificationGroup = keyof typeof NOTIFICATION_GROUPS;

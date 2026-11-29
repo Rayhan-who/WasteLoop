@@ -33,7 +33,8 @@
     "myListings": "My listings",
     "interests": "Interests",
     "wallet": "Wallet",
-    "admin": "Admin"
+    "admin": "Admin",
+    "reports": "Reports"
   },
   "footer": {
     "copyright": "© {year} WasteLoop",
@@ -132,7 +133,8 @@
     "notForSale": "This listing is free, so there is nothing to pay.",
     "alreadyPaid": "This exchange has already been paid for.",
     "paymentFailed": "The payment did not go through. You have not been charged.",
-    "insufficientBalance": "Your wallet balance is too low for this purchase."
+    "insufficientBalance": "Your wallet balance is too low for this purchase.",
+    "alreadyReported": "You already have an open report about this. A moderator will look at it."
   },
   "roleDescriptions": {
     "provider": "I have surplus food or waste to give away or sell",
@@ -588,7 +590,12 @@
     "viewMyRequest": "View my request",
     "notAvailableNow": "This listing isn't taking requests right now.",
     "takersOnly": "Only takers can request listings.",
-    "addTakerRole": "Add the Taker role"
+    "addTakerRole": "Add the Taker role",
+    "ref": {
+      "label": "ID",
+      "copy": "Copy listing ID {code}",
+      "copied": "Listing ID copied"
+    }
   },
   "notifications": {
     "title": "Alerts",
@@ -1006,6 +1013,39 @@
       "harassment": "Harassment or abuse",
       "prohibited_item": "Prohibited item",
       "other": "Something else"
+    },
+    "form": {
+      "postTitle": "Which post?",
+      "whoTitle": "Who are you reporting?",
+      "postHint": "Type the post ID. You can find it on the post, on your request, or in My listings (it looks like WL-7K3P9X).",
+      "refLabel": "Post ID",
+      "find": "Find",
+      "found": "Post found",
+      "lookup": {
+        "invalid": "That doesn't look like a post ID. It has WL and 6 letters or numbers, like WL-7K3P9X.",
+        "notFound": "No post with that ID that you can see. Check the ID and try again.",
+        "own": "This is your own post. You can't report it."
+      },
+      "needPost": "Find the post first.",
+      "needReason": "Choose what went wrong.",
+      "detailTitle": "What happened?",
+      "detailHint": "Say what happened and when: what you expected, what you got, and anything the other person said.",
+      "detailMin": "Write at least {min} characters."
+    },
+    "shots": {
+      "title": "Screenshots",
+      "count": "{count} of {max}",
+      "hint": "Add up to 3 screenshots or photos: the post, your chat, or what you received. Only moderators can see them.",
+      "add": "Add screenshot",
+      "remove": "Remove screenshot {n}",
+      "alt": "Screenshot {n}",
+      "uploading": "Uploading…",
+      "problem": {
+        "type": "Use a JPG, PNG or WebP image.",
+        "size": "That image is too large (15 MB maximum).",
+        "failed": "Upload failed. Check your connection and try again.",
+        "limit": "You can add up to {max} screenshots."
+      }
     }
   },
   "notificationTypes": {
@@ -1104,6 +1144,14 @@
     "account_suspended": {
       "title": "Your account has been suspended",
       "body": "Reason: {reason}"
+    },
+    "report_actioned": {
+      "title": "Your report was reviewed",
+      "body": "A moderator took action on your report {listing}. {note}"
+    },
+    "report_dismissed": {
+      "title": "Your report was reviewed",
+      "body": "A moderator reviewed your report {listing} and found no action was needed. {note}"
     }
   },
   "impact": {
@@ -1335,7 +1383,25 @@
       "removeListing": "Remove listing",
       "suspendUser": "Suspend user",
       "markActioned": "Mark as actioned",
-      "dismiss": "Dismiss"
+      "dismiss": "Dismiss",
+      "sameId": "All reports about this post",
+      "postedBy": "posted by",
+      "reportedBy": "Reported by",
+      "evidence": "{count, plural, one {# screenshot} other {# screenshots}}",
+      "evidenceAlt": "Evidence {n}, opens full size",
+      "noEvidence": "No screenshots attached",
+      "notifyNote": "The reporter is told their report was reviewed. Anything you write here is included in that message.",
+      "handledOn": "Closed {date}",
+      "stats": {
+        "open": "Open reports",
+        "withEvidence": "Open with screenshots",
+        "showing": "Shown below"
+      },
+      "filterLabel": "Status",
+      "filterAll": "All",
+      "search": "Search by post ID, e.g. WL-7K3P9X",
+      "badId": "That isn't a post ID. It looks like WL-7K3P9X.",
+      "emptyOpen": "No open reports. All clear."
     },
     "audit": {
       "note": "Every admin action is recorded here and can't be edited or deleted.",
@@ -1499,6 +1565,68 @@
       "refund_in": "Refund received",
       "refund_out": "Refund sent",
       "adjustment": "Adjustment"
+    }
+  },
+  "reports": {
+    "title": "My reports",
+    "eyebrow": "Help & safety",
+    "subtitle": "Something went wrong with a post or an exchange? Tell the moderators, with the post ID and a screenshot.",
+    "new": "Report a problem",
+    "sent": "Report sent. A moderator will check it and you'll get a notification when it has been reviewed.",
+    "howTitle": "How reporting works",
+    "step": "Step {n}",
+    "how": {
+      "find": {
+        "title": "Give the post ID",
+        "body": "Every post has an ID like WL-7K3P9X, so we know exactly which one."
+      },
+      "describe": {
+        "title": "Describe it, add screenshots",
+        "body": "Say what happened and attach up to 3 screenshots as proof."
+      },
+      "review": {
+        "title": "A moderator reviews it",
+        "body": "They check the evidence, act on it, and you're notified."
+      }
+    },
+    "mine": "Reports you've sent",
+    "summary": "{total, plural, =0 {None yet} one {# report} other {# reports}} · {open, plural, =0 {none open} one {# under review} other {# under review}}",
+    "emptyTitle": "No reports",
+    "emptyBody": "If something goes wrong with a post or an exchange, report it here and a moderator will look into it.",
+    "status": {
+      "open": "Under review",
+      "actioned": "Action taken",
+      "dismissed": "Closed"
+    },
+    "aboutPost": "Post:",
+    "aboutMember": "Member:",
+    "unavailable": "no longer available",
+    "shots": "{count, plural, one {# screenshot} other {# screenshots}}",
+    "shotAlt": "Your screenshot {n}",
+    "openNote": "A moderator will review this soon.",
+    "actionedNote": "Reviewed on {date}. A moderator took action.",
+    "dismissedNote": "Reviewed on {date}. No action was needed.",
+    "newTitle": "Report a problem",
+    "newSubtitle": "Tell us which post, what happened, and show us a screenshot.",
+    "back": "My reports",
+    "tips": {
+      "title": "A good report",
+      "id": {
+        "title": "Use the post ID",
+        "body": "It's on every post and exchange, e.g. WL-7K3P9X."
+      },
+      "shots": {
+        "title": "Show it",
+        "body": "A screenshot of the post or chat, or a photo of what you got."
+      },
+      "detail": {
+        "title": "Be specific",
+        "body": "What happened, when, and what you expected instead."
+      },
+      "private": {
+        "title": "It stays private",
+        "body": "The other person is never told who reported them."
+      }
     }
   }
 }

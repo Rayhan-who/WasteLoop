@@ -210,6 +210,7 @@ export type Database = {
           ml_confidence: number | null
           created_at: string
           updated_at: string
+          ref_code: string
         }
         Insert: {
           id?: string
@@ -235,6 +236,7 @@ export type Database = {
           ml_confidence?: number | null
           created_at?: string
           updated_at?: string
+          ref_code?: string
         }
         Update: {
           id?: string
@@ -260,6 +262,7 @@ export type Database = {
           ml_confidence?: number | null
           created_at?: string
           updated_at?: string
+          ref_code?: string
         }
         Relationships: [
           {
@@ -595,6 +598,8 @@ export type Database = {
           handled_at: string | null
           created_at: string
           updated_at: string
+          evidence_paths: string[]
+          listing_ref: string | null
         }
         Insert: {
           id?: string
@@ -608,6 +613,8 @@ export type Database = {
           handled_at?: string | null
           created_at?: string
           updated_at?: string
+          evidence_paths?: string[]
+          listing_ref?: string | null
         }
         Update: {
           id?: string
@@ -621,6 +628,8 @@ export type Database = {
           handled_at?: string | null
           created_at?: string
           updated_at?: string
+          evidence_paths?: string[]
+          listing_ref?: string | null
         }
         Relationships: [
           {
@@ -974,6 +983,7 @@ export type Database = {
           provider_org_name: string | null
           provider_verified: boolean | null
           cover_photo_path: string | null
+          ref_code: string | null
         }
         Relationships: []
       }
@@ -996,6 +1006,20 @@ export type Database = {
       }
     }
     Functions: {
+      lookup_listing_ref: {
+        Args: { p_ref?: string | null; p_listing_id?: string | null }
+        Returns: {
+          id: string
+          ref_code: string
+          title: string
+          waste_type: Database["public"]["Enums"]["waste_type"]
+          status: Database["public"]["Enums"]["listing_status"]
+          provider_id: string
+          provider_name: string
+          cover_photo_path: string | null
+          created_at: string
+        }[]
+      }
       admin_dashboard: {
         Args: Record<PropertyKey, never>
         Returns: Json

@@ -131,3 +131,15 @@ describe("mapAuthError", () => {
     assert.equal(mapAuthError(null), "generic");
   });
 });
+
+describe("listing IDs (report centre)", () => {
+  it("accepts loosely typed IDs and rejects look-alikes", async () => {
+    const { normalizeListingRef } = await import("@/lib/listing-ref");
+    assert.equal(normalizeListingRef("wl-7k3p9x"), "WL-7K3P9X");
+    assert.equal(normalizeListingRef(" WL 7K3P9X "), "WL-7K3P9X");
+    assert.equal(normalizeListingRef("7k3p9x"), "WL-7K3P9X");
+    assert.equal(normalizeListingRef("WL-7K3P9"), null);
+    assert.equal(normalizeListingRef("WL-0O1IL2"), null);
+    assert.equal(normalizeListingRef(""), null);
+  });
+});

@@ -13,7 +13,9 @@ import { ReviewForm } from "@/components/exchange/review-form";
 import { StatusSteps } from "@/components/exchange/status-steps";
 import { Notice } from "@/components/forms/form-alert";
 import { OfferBadge, ProviderName, Quantity } from "@/components/listings/listing-bits";
+import { ListingRef } from "@/components/listings/listing-ref";
 import { StreamChip } from "@/components/listings/stream-chip";
+import { ReportButton } from "@/components/trust/report-button";
 import { REQUEST_STATUS_STYLES } from "@/lib/design/status";
 import { toLocalInputValue } from "@/lib/datetime";
 import type { ListingOfferType, QuantityUnit, WasteType } from "@/lib/domain";
@@ -55,7 +57,7 @@ export default async function ExchangePage({ params, searchParams }: { params: P
   const accepted = row.request_status === "accepted";
   const statusKey = completed ? "completed" : (row.request_status as "pending" | "accepted" | "declined" | "cancelled" | "withdrawn");
 
-  const [messages, detail, myReview, likelihood] = await Promise.all([
+  const [messages, detail, myReview, likelihood, refRow] = await Promise.all([
     accepted
       ? supabase.from("messages").select("id, sender_id, body, created_at").eq("request_id", id).order("created_at").limit(500)
       : Promise.resolve({ data: [] as ChatMessage[] }),
@@ -64,7 +66,9 @@ export default async function ExchangePage({ params, searchParams }: { params: P
     completed ? supabase.from("reviews").select("id").eq("request_id", id).eq("reviewer_id", userId).maybeSingle() : Promise.resolve({ data: null }),
     // FR-6.5 (deferred ML): completion likelihood. Null today, so nothing is shown.
     accepted && !completed ? completionLikelihood(id) : Promise.resolve(null),
+    supabase.rpc("lookup_listing_ref", { p_listing_id: row.listing_id as string }),
   ]);
+  const refCode = refRow.data?.[0]?.ref_code ?? null;
   const exact = detail.data?.[0] ?? null;
 
   const now = requestTime();
@@ -179,6 +183,14 @@ export default async function ExchangePage({ params, searchParams }: { params: P
                 <span className="text-wl-ink-muted">{state.side === "provider" ? t("taker") : t("provider")}: </span>
                 <ProviderName name={counterpart} verified={Boolean(row.counterpart_verified)} className="font-medium" />
               </Link>
+              <div className="flex flex-wrap items-center gap-2 border-t border-wl-border pt-3">
+                {refCode ? <ListingRef code={refCode} size="sm" /> : null}
+                {state.side === "provider" ? (
+                  <ReportButton targetType="user" targetId={row.counterpart_id as string} />
+                ) : (
+                  <ReportButton targetType="listing" targetId={row.listing_id as string} refCode={refCode} />
+                )}
+              </div>
 
               {accepted && exact?.pickup_address_exact ? (
                 <div className="space-y-1 rounded-xl bg-wl-success-tint p-3 text-sm">

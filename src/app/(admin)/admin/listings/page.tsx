@@ -6,6 +6,7 @@ import { StreamChip } from "@/components/listings/stream-chip";
 import { removeListingAction } from "@/lib/actions/admin";
 import { LISTING_STATUS_STYLES } from "@/lib/design/status";
 import { LISTING_STATUSES, type ListingStatus, type WasteType } from "@/lib/domain";
+import { normalizeListingRef } from "@/lib/listing-ref";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 
@@ -22,10 +23,13 @@ export default async function AdminListingsPage({ searchParams }: PageProps<"/ad
 
   let query = supabase
     .from("listings")
-    .select("id, title, waste_type, status, created_at, flagged_for_review, provider:profiles!listings_provider_id_fkey(id, display_name, org_name)")
+    .select("id, ref_code, title, waste_type, status, created_at, flagged_for_review, provider:profiles!listings_provider_id_fkey(id, display_name, org_name)")
     .order("created_at", { ascending: false })
     .limit(100);
-  if (q) query = query.ilike("title", `%${q.replace(/[%_]/g, "")}%`);
+  // A post ID ("WL-7K3P9X", typed loosely) finds that listing; anything else searches titles.
+  const ref = normalizeListingRef(q);
+  if (ref) query = query.eq("ref_code", ref);
+  else if (q) query = query.ilike("title", `%${q.replace(/[%_]/g, "")}%`);
   if (status) query = query.eq("status", status);
   const { data } = await query;
 
@@ -60,6 +64,7 @@ export default async function AdminListingsPage({ searchParams }: PageProps<"/ad
                 <div className="flex flex-wrap items-center gap-2">
                   <StreamChip type={l.waste_type as WasteType} className="py-0.5 text-xs" />
                   <span className={cn("rounded-full border px-2 py-0.5 text-xs", LISTING_STATUS_STYLES[l.status as ListingStatus])}>{tStatus(l.status as ListingStatus)}</span>
+                  <span className="rounded-md bg-wl-chrome-soft px-1.5 py-0.5 font-mono text-xs font-semibold tracking-wider">{l.ref_code}</span>
                 </div>
                 <Link href={`/listings/${l.id}`} className="block truncate font-medium hover:underline">
                   {l.title}

@@ -15,6 +15,7 @@ import { getCurrentProfile } from "@/lib/profile";
 import { LOGIN_PATH } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
+import { ListingRef } from "@/components/listings/listing-ref";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("nav"))("myListings") };
@@ -46,7 +47,7 @@ export default async function MyListingsPage({ searchParams }: PageProps<"/my-li
     supabase
       .from("listings")
       .select(
-        "id, title, waste_type, quantity_value, quantity_unit, offer_type, price_amount, currency, status, available_until, view_count, pickup_area_label, listing_photos(storage_path, sort_order), requests(count)",
+        "id, ref_code, title, waste_type, quantity_value, quantity_unit, offer_type, price_amount, currency, status, available_until, view_count, pickup_area_label, listing_photos(storage_path, sort_order), requests(count)",
       )
       .eq("provider_id", profile.id)
       .in("status", [...TABS[tab]])
@@ -152,6 +153,7 @@ export default async function MyListingsPage({ searchParams }: PageProps<"/my-li
                     <Link href={`/listings/${l.id}`} className="font-medium hover:underline">
                       {l.title}
                     </Link>
+                    <ListingRef code={l.ref_code} size="sm" className="self-start" />
                     <p className="text-sm text-wl-ink-soft">
                       <Quantity value={Number(l.quantity_value)} unit={l.quantity_unit as QuantityUnit} /> · {l.pickup_area_label}
                     </p>

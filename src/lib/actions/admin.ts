@@ -127,10 +127,17 @@ export async function handleReportAction(reportId: string, outcome: "actioned" |
     .update({ status: outcome, handled_by: ctx.user.id, handled_at: new Date().toISOString() })
     .eq("id", reportId)
     .eq("status", "open")
-    .select("target_type, target_id, reason")
+    .select("target_type, target_id, reason, reporter_id, listing_ref")
     .maybeSingle();
   if (error) return fail("generic");
   if (!data) return { ok: true };
+  // Tell the reporter their report was looked at (never what happened to the other person).
+  await createNotification({
+    userId: data.reporter_id,
+    type: outcome === "actioned" ? "report.actioned" : "report.dismissed",
+    params: { listing: data.listing_ref ?? "", note: clean(note, 300) ?? "" },
+    link: "/reports",
+  });
   await audit(ctx.supabase, ctx.user.id, outcome === "actioned" ? "report.action" : "report.dismiss", "report", reportId, {
     target_type: data.target_type,
     target_id: data.target_id,
@@ -138,6 +145,7 @@ export async function handleReportAction(reportId: string, outcome: "actioned" |
     note: clean(note, 500),
   });
   revalidatePath("/admin/reports");
+  revalidatePath("/reports");
   return { ok: true };
 }
 

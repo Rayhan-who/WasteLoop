@@ -5,6 +5,7 @@ import { ArrowLeft, CalendarClock, Leaf, List, Lock, MapPin, Pencil, ShieldAlert
 import { getFormatter, getTranslations } from "next-intl/server";
 import { OfferBadge, ProviderName, Quantity } from "@/components/listings/listing-bits";
 import { ListingImage } from "@/components/listings/listing-card";
+import { ListingRef } from "@/components/listings/listing-ref";
 import { StreamChip } from "@/components/listings/stream-chip";
 import { Button } from "@/components/ui/button";
 import { LISTING_STATUS_STYLES } from "@/lib/design/status";
@@ -42,7 +43,7 @@ export default async function ListingDetailPage({ params }: { params: Promise<Pa
   if (!listing || !listing.id) notFound();
 
   const supabase = await createClient();
-  const [t, tStatus, format, profile, myRequest, photos, provider] = await Promise.all([
+  const [t, tStatus, format, profile, myRequest, photos, provider, refRow] = await Promise.all([
     getTranslations("listing"),
     getTranslations("listingStatus"),
     getFormatter(),
@@ -55,7 +56,9 @@ export default async function ListingDetailPage({ params }: { params: Promise<Pa
       .select("display_name, org_name, general_location, rating_avg, rating_count, is_verified")
       .eq("id", listing.provider_id ?? "")
       .maybeSingle(),
+    supabase.rpc("lookup_listing_ref", { p_listing_id: listing.id }),
   ]);
+  const refCode = refRow.data?.[0]?.ref_code ?? null;
 
   // Viewing a public listing counts a view (owner views are ignored by the function).
   // Supabase builders are lazy, so this must be awaited; a failure is ignored (§4.3).
@@ -90,11 +93,12 @@ export default async function ListingDetailPage({ params }: { params: Promise<Pa
             <span className={cn("inline-flex items-center rounded-full border px-2.5 py-1 text-sm", LISTING_STATUS_STYLES[status])}>
               {tStatus(status)}
             </span>
+            {refCode ? <ListingRef code={refCode} className="ml-auto" /> : null}
           </div>
 
           <h1 className="text-2xl font-medium tracking-tight md:text-3xl">{listing.title}</h1>
           {listing.description ? <p className="leading-relaxed whitespace-pre-line text-wl-ink-soft">{listing.description}</p> : null}
-          {listing.viewer_relation !== "owner" ? <ReportButton targetType="listing" targetId={listing.id} /> : null}
+          {listing.viewer_relation !== "owner" ? <ReportButton targetType="listing" targetId={listing.id} refCode={refCode} /> : null}
 
           {type === "edible_food" ? (
             <p role="note" className="flex gap-3 rounded-2xl border border-wl-pending/30 bg-wl-pending-tint p-4 text-sm text-wl-pending-text">

@@ -4,13 +4,14 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, BadgeCheck, Flag, Handshake, Leaf, Mail, MapPin, Package, Phone, ShieldCheck, Star, Wallet } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { AdminAction } from "@/components/admin/admin-action";
+import { AdminReportCard } from "@/components/admin/report-card";
 import { CountUp } from "@/components/motion/count-up";
 import { Reveal } from "@/components/motion/reveal";
 import { StreamChip } from "@/components/listings/stream-chip";
-import { deleteUserAction, handleReportAction, removeListingAction, setSuspendedAction } from "@/lib/actions/admin";
+import { deleteUserAction, removeListingAction, setSuspendedAction } from "@/lib/actions/admin";
 import { LISTING_STATUS_STYLES, REQUEST_STATUS_STYLES } from "@/lib/design/status";
 import type { ListingStatus, RequestStatus, UserRole, VerificationStatus, WasteType } from "@/lib/domain";
-import type { ReportReason } from "@/lib/report-reasons";
+import { REPORT_EVIDENCE_BUCKET, type ReportReason } from "@/lib/report-reasons";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 
@@ -66,7 +67,7 @@ export default async function AdminMemberPage({ params }: PageProps<"/admin/user
   const [{ data: org }, { data: wallet }, { data: listings }, { data: asTaker }, { data: impact }, { data: reviews }, { data: filed }, { data: history }] = await Promise.all([
     supabase.from("organisations").select("legal_name, verification_status").eq("owner_id", id).maybeSingle(),
     supabase.from("wallet_entries").select("amount").eq("user_id", id),
-    supabase.from("listings").select("id, title, status, waste_type, created_at").eq("provider_id", id).order("created_at", { ascending: false }).limit(100),
+    supabase.from("listings").select("id, ref_code, title, status, waste_type, created_at").eq("provider_id", id).order("created_at", { ascending: false }).limit(100),
     supabase
       .from("requests")
       .select("id, status, created_at, listing:listings!requests_listing_id_fkey(id, title), pickups(status)")
@@ -75,7 +76,7 @@ export default async function AdminMemberPage({ params }: PageProps<"/admin/user
       .limit(50),
     supabase.from("impact_records").select("quantity_kg").eq("user_id", id),
     supabase.from("reviews").select("rating").eq("reviewee_id", id),
-    supabase.from("reports").select("id, target_type, reason, status, created_at").eq("reporter_id", id).order("created_at", { ascending: false }).limit(20),
+    supabase.from("reports").select("id, target_type, listing_ref, reason, status, created_at").eq("reporter_id", id).order("created_at", { ascending: false }).limit(20),
     supabase.from("admin_audit_log").select("id, action, detail, created_at, actor:profiles!admin_audit_log_actor_id_fkey(display_name)").eq("target_id", id).order("created_at", { ascending: false }).limit(20),
   ]);
 
@@ -91,13 +92,13 @@ export default async function AdminMemberPage({ params }: PageProps<"/admin/user
       : Promise.resolve({ data: [] as never[] }),
     supabase
       .from("reports")
-      .select("id, target_type, target_id, reason, detail, status, created_at, reporter:profiles!reports_reporter_id_fkey(id, display_name)")
+      .select("id, target_type, target_id, listing_ref, reason, detail, evidence_paths, status, created_at, handled_at, reporter:profiles!reports_reporter_id_fkey(id, display_name)")
       .eq("target_type", "user")
       .eq("target_id", id),
     listingIds.length
       ? supabase
           .from("reports")
-          .select("id, target_type, target_id, reason, detail, status, created_at, reporter:profiles!reports_reporter_id_fkey(id, display_name)")
+          .select("id, target_type, target_id, listing_ref, reason, detail, evidence_paths, status, created_at, handled_at, reporter:profiles!reports_reporter_id_fkey(id, display_name)")
           .eq("target_type", "listing")
           .in("target_id", listingIds)
       : Promise.resolve({ data: [] as never[] }),
@@ -124,6 +125,10 @@ export default async function AdminMemberPage({ params }: PageProps<"/admin/user
     a.status === b.status ? b.created_at.localeCompare(a.created_at) : a.status === "open" ? -1 : 1,
   );
   const openReports = reports.filter((r) => r.status === "open").length;
+  const evidencePaths = reports.flatMap((r) => r.evidence_paths ?? []);
+  const signed = evidencePaths.length ? ((await supabase.storage.from(REPORT_EVIDENCE_BUCKET).createSignedUrls(evidencePaths, 900)).data ?? []) : [];
+  const shotUrl = new Map(signed.map((x) => [x.path, x.signedUrl]));
+  const listingStatus = new Map((listings ?? []).map((l) => [l.id, l.status]));
   const money = (v: number) => format.number(v, { style: "currency", currency: "BDT", maximumFractionDigits: 0 });
   const date = (iso: string) => format.dateTime(new Date(iso), { dateStyle: "medium" });
 
@@ -244,44 +249,20 @@ export default async function AdminMemberPage({ params }: PageProps<"/admin/user
             </p>
           ) : (
             <ul className="space-y-3">
-              {reports.map((r) => {
-                const reporter = Array.isArray(r.reporter) ? r.reporter[0] : r.reporter;
-                const open = r.status === "open";
-                return (
-                  <li key={r.id} className={cn("space-y-2 rounded-2xl border p-3", open ? "border-wl-pending/50 bg-wl-pending-tint/40" : "border-wl-border")}>
-                    <div className="flex flex-wrap items-center gap-2 text-sm">
-                      <span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold", open ? "bg-wl-pending-tint text-wl-pending-text" : "bg-wl-chrome-soft")}>
-                        {tReports(`status.${r.status as "open" | "actioned" | "dismissed"}`)}
-                      </span>
-                      <span className="font-semibold">{tReasons(r.reason as ReportReason)}</span>
-                      <span className="text-xs text-wl-ink-muted">{date(r.created_at)}</span>
-                    </div>
-                    <p className="text-xs text-wl-ink-soft">
-                      {r.target_type === "listing" ? (
-                        <>
-                          {t("aboutListing")}{" "}
-                          <Link href={`/listings/${r.target_id}`} className="underline underline-offset-4">
-                            {listingTitle.get(r.target_id) ?? "—"}
-                          </Link>
-                        </>
-                      ) : (
-                        t("aboutAccount")
-                      )}
-                      {reporter ? ` · ${tReports("by", { name: reporter.display_name })}` : ""}
-                    </p>
-                    {r.detail ? <p className="rounded-xl bg-wl-surface p-2 text-sm">{r.detail}</p> : null}
-                    {open ? (
-                      <div className="flex flex-wrap gap-2">
-                        {r.target_type === "listing" ? (
-                          <AdminAction label={tReports("removeListing")} title={tReports("removeListing")} confirmLabel={tReports("removeListing")} note="required" tone="danger" action={removeListingAction.bind(null, r.target_id)} />
-                        ) : null}
-                        <AdminAction label={tReports("markActioned")} title={tReports("markActioned")} confirmLabel={tReports("markActioned")} note="optional" tone="primary" action={handleReportAction.bind(null, r.id, "actioned")} />
-                        <AdminAction label={tReports("dismiss")} title={tReports("dismiss")} confirmLabel={tReports("dismiss")} note="optional" action={handleReportAction.bind(null, r.id, "dismissed")} />
-                      </div>
-                    ) : null}
-                  </li>
-                );
-              })}
+              {reports.map((r) => (
+                <li key={r.id}>
+                  <AdminReportCard
+                    report={r}
+                    reporter={Array.isArray(r.reporter) ? (r.reporter[0] ?? null) : r.reporter}
+                    subject={
+                      r.target_type === "listing"
+                        ? { title: listingTitle.get(r.target_id) ?? null, listingStatus: listingStatus.get(r.target_id) ?? null }
+                        : { title: name, ownerId: person.id }
+                    }
+                    shots={(r.evidence_paths ?? []).map((p) => shotUrl.get(p)).filter((u): u is string => !!u)}
+                  />
+                </li>
+              ))}
             </ul>
           )}
         </Section>
@@ -326,6 +307,7 @@ export default async function AdminMemberPage({ params }: PageProps<"/admin/user
                   <Link href={`/listings/${l.id}`} className="min-w-0 flex-1 truncate font-semibold hover:underline">
                     {l.title}
                   </Link>
+                  <span className="rounded-md bg-wl-chrome-soft px-1.5 py-0.5 font-mono text-xs tracking-wider">{l.ref_code}</span>
                   <span className={cn("rounded-full border px-2 py-0.5 text-xs", LISTING_STATUS_STYLES[l.status as ListingStatus])}>{tLStatus(l.status as ListingStatus)}</span>
                   {l.status !== "removed" && canAct ? (
                     <AdminAction label={tReports("removeListing")} title={tReports("removeListing")} confirmLabel={tReports("removeListing")} note="required" tone="danger" action={removeListingAction.bind(null, l.id)} />
@@ -345,7 +327,14 @@ export default async function AdminMemberPage({ params }: PageProps<"/admin/user
               <ul className="space-y-1.5 text-sm">
                 {(filed ?? []).map((r) => (
                   <li key={r.id} className="flex items-center justify-between gap-2">
-                    <span>{tReasons(r.reason as ReportReason)}</span>
+                    <span>
+                      {r.listing_ref ? (
+                        <Link href={`/admin/reports?status=all&q=${r.listing_ref}`} className="mr-1.5 font-mono text-xs font-semibold hover:underline">
+                          {r.listing_ref}
+                        </Link>
+                      ) : null}
+                      {tReasons(r.reason as ReportReason)}
+                    </span>
                     <span className="text-xs text-wl-ink-muted">
                       {tReports(`status.${r.status as "open" | "actioned" | "dismissed"}`)} · {date(r.created_at)}
                     </span>

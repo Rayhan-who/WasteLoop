@@ -1,4 +1,4 @@
-import { Bell, Bookmark, House, LayoutGrid, Leaf, List, PackagePlus, Send, Settings, ShieldCheck, Wallet, type LucideIcon } from "lucide-react";
+import { Bell, Bookmark, Flag, House, LayoutGrid, Leaf, List, PackagePlus, Send, Settings, ShieldCheck, Wallet, type LucideIcon } from "lucide-react";
 import type { UserRole } from "@/lib/domain";
 
 /**
@@ -11,7 +11,7 @@ import type { UserRole } from "@/lib/domain";
 export type AppNavItem = {
   href: string;
   /** Key under the `nav` message namespace. */
-  label: "home" | "admin" | "marketplace" | "postListing" | "myListings" | "interests" | "requests" | "wallet" | "impact" | "notifications" | "settings";
+  label: "home" | "admin" | "marketplace" | "postListing" | "myListings" | "interests" | "requests" | "wallet" | "impact" | "reports" | "notifications" | "settings";
   icon: LucideIcon;
   ready: boolean;
   /** Only shown to administrators. */
@@ -34,6 +34,7 @@ export const APP_NAV: readonly AppNavItem[] = [
   { href: "/requests", label: "requests", icon: Send, ready: true, tab: true, match: /^\/requests/ },
   { href: "/wallet", label: "wallet", icon: Wallet, ready: true, tab: false, match: /^\/wallet/ },
   { href: "/impact", label: "impact", icon: Leaf, ready: true, tab: false, match: /^\/impact/ },
+  { href: "/reports", label: "reports", icon: Flag, ready: true, tab: false, match: /^\/reports/ },
   { href: "/notifications", label: "notifications", icon: Bell, ready: true, tab: true, match: /^\/notifications/ },
   { href: "/settings", label: "settings", icon: Settings, ready: true, tab: true, match: /^\/settings/ },
 ];
